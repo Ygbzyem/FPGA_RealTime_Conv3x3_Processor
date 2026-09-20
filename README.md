@@ -323,7 +323,7 @@ Pipeline Latency: **10 clock cycles** (fixed, independent of image size)
 
 ## 11. Future Work
 
-- Gaussian Filter and Sobel Edge Detection support in both convolution core architectures.
+- Remove Hardcore Kernel
 - Runtime-configurable convolution kernel (coefficients loaded via a register interface).
 - Extending the comparison to larger kernel sizes (5x5, 7x7) to observe how the Fmax gap between Adder Tree and Systolic Array grows with kernel size.
 - RGB image support.
