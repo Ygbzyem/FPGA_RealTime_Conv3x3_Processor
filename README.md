@@ -57,7 +57,14 @@ The system processes a grayscale image through a real-time streaming pipeline:
 
 ## 3. General Block Diagram
 
-![System Block Diagram](image/Block_Diagram.png)
+![Top-level block diagram](image/top_level_block_diagram.png)
+
+The diagram is drawn from the actual RTL in `RTL/`: `line_buffer` and `window_3x3` form the shared front end, and the 3x3 window feeds one convolution core per build (`conv_adder_tree`, latency 3 clk, or `conv_systolic`, latency 10 clk). The `mode` input selects the kernel (0 = sharpen, 1 = box blur).
+
+- Editable source: [`docs/diagrams/top_level_block_diagram.drawio`](docs/diagrams/top_level_block_diagram.drawio) (open with [draw.io / diagrams.net](https://app.diagrams.net) or the draw.io VS Code extension)
+- Vector export: [`image/top_level_block_diagram.svg`](image/top_level_block_diagram.svg)
+
+After editing the `.drawio` file, re-export it with *File > Export as > PNG* (zoom 200 %, border 0) and *SVG* using the same file names.
 
 ---
 
@@ -114,7 +121,9 @@ FPGA_RealTime_Conv3x3_Processor/
 │       │   └── ...
 │       └── systolic/
 │           └── ...
-├── image/                                  # test images + block diagram
+├── docs/diagrams/
+│   └── top_level_block_diagram.drawio      # Editable draw.io source of the top-level block diagram
+├── image/                                  # test images + block diagram (PNG/SVG exports)
 └── README.md
 ```
 
