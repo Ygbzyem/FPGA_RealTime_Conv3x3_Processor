@@ -105,7 +105,8 @@ FPGA_RealTime_Conv3x3_Processor/
 │   ├── compare_my_image.py                     # Check testbench outputs (e.g. after a ModelSim run)
 │   └── verification_logs/verification_log.csv  # Pass/Fail table (one line per filter x padding x run)
 ├── scripts/
-│   ├── run_sim.py                        # One-command regression (Icarus): vectors + both cores + compare
+│   ├── run_sim.py                        # One-command regression (Vivado xsim): vectors + both cores + compare
+│   ├── sim_tools.py                      # Finds Vivado and runs xvlog/xelab/xsim (or Icarus) for the scripts
 │   ├── synth/synth_cores.tcl             # Vivado out-of-context synthesis of both cores (DSP/LUT/FF, timing)
 │   ├── vivado/                           # build_ebaz4205.tcl (block design + bitstream + XSA), PS7 preset
 │   ├── vitis/create_app.tcl              # XSCT: builds the bare-metal ELF
@@ -434,16 +435,24 @@ No reset on purpose: the delay line maps to SRL16 LUTs; the valid chain carries 
 
 The golden model (`golden_model/golden_model.py`) computes the same fixed-point result as the RTL, including the zero/replicate borders: `y = clip_[0,255]((sum(w * p) + bias) >>> shift)` (sharpen: kernel `[0,-1,0; -1,5,-1; 0,-1,0]`, shift 0; blur: all 114, shift 10, i.e. `sum * 114 >>> 10`). The comparison is **strict: 100 % bit-exact, no offset search, no pass threshold.**
 
-```bash
-# one command (Icarus Verilog): vectors + both cores + all sizes + strict compare
-python scripts/run_sim.py
+The simulator is **Vivado xsim** (`xvlog` / `xelab` / `xsim`, shipped with every Vivado install). `run_sim.py` finds it on `PATH`, in `$XILINX_VIVADO`, or in the newest `C:/Xilinx/Vivado/<version>` install; otherwise pass `--vivado-bin`. Work folders (`xsim.dir`, logs) go to `build/sim/<test>/`, which is not committed. Needs Python 3 + numpy.
 
-# or step by step (ModelSim / Vivado: run from the repo root)
+```powershell
+# one command: core unit test + vectors + both cores + all sizes + strict compare
+python scripts/run_sim.py
+python scripts/run_sim.py --sizes 64x64 37x23                          # only some sizes
+python scripts/run_sim.py --vivado-bin "C:/Xilinx/Vivado/2023.2/bin"   # Vivado not on PATH
+python scripts/run_sim.py --sim iverilog                               # Icarus instead of xsim
+
+# or by hand with xsim, from the repo root (adder tree, 64x64)
 python golden_model/golden_model.py gen --input-hex results/64x64/adder_tree/input_data_64.hex --width 64 --height 64 --out tb/vectors/64x64
-iverilog -g2005 -o sim.vvp tb/testbench_64x64.v RTL/common/*.v RTL/adder_tree/*.v
-vvp sim.vvp +DATA_DIR=tb/vectors/64x64          # ModelSim: vsim tb_top_module +DATA_DIR=tb/vectors/64x64
+xvlog tb/testbench_64x64.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
+xelab tb_top_module -s sim
+xsim sim -R -testplusarg DATA_DIR=tb/vectors/64x64
 python golden_model/compare_my_image.py --size 64x64 --arch "Adder Tree"
 ```
+
+In the Vivado GUI: add `RTL/common/*.v` and the `RTL/<arch>/*.v` of **one** architecture as design sources, `tb/testbench_<W>x<H>.v` as simulation source, set `tb_top_module` as simulation top and add `-testplusarg DATA_DIR=<repo>/tb/vectors/<W>x<H>` to *Simulation Settings > xsim.simulate.xsim.more_options* (the GUI runs from its own folder, so use the absolute path).
 
 Each testbench run sends every configuration (sharpen/blur x zero/replicate) as two back-to-back frames with 10 % random idle input cycles and checks every pixel, `o_sof`, `o_eol`, the output count (exactly 2 x W x H) and a constant latency.
 
@@ -458,10 +467,12 @@ Latency (pixel (1,1) accepted -> output pixel (0,0) valid): 8 cycles (adder tree
 
 The cores are also tested on their own with any kernel (`tb/tb_conv_core.v`): 46,099 windows, 36 kernels (identity, sharpen, box, legacy blur, Gaussian, Sobel X/Y, Laplacian, emboss, extreme-range and 20 random kernels with random shift and bias), random bubbles, back-to-back kernel changes and staged-register overwrites in the middle of a frame. Both cores: 0 mismatches, 0 latency errors.
 
-```bash
-iverilog -g2005 -o core.vvp tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v \
-         RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v RTL/adder_tree/cnn_adder_tree.v
-vvp core.vvp        # prints a per-kernel table and TEST PASSED
+`run_sim.py` runs this test first. By hand with xsim:
+
+```powershell
+xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v RTL/adder_tree/cnn_adder_tree.v
+xelab tb_conv_core -s sim
+xsim sim -R         # prints a per-kernel table and TEST PASSED
 ```
 
 ---
@@ -507,7 +518,17 @@ Pipeline Latency: **10 clock cycles** (fixed, independent of image size)
 | `conv_adder_tree` | 9 | 5 clk | Yosys `synth_xilinx -family xc7 -flatten` |
 | `conv_systolic` | 9 | 13 clk | Yosys `synth_xilinx -family xc7 -flatten` |
 
-Vivado: `vivado -mode batch -source scripts/synth/synth_cores.tcl` (default part xc7z010clg400-1, 5.5 ns) writes `results/synth/<core>_utilization.rpt` and `_timing.rpt`; LUT/FF/Fmax per image size to be filled from those reports.
+**Vivado 2020.2, xc7z010clg400-1, out-of-context synthesis, clock 5.5 ns (182 MHz):**
+
+| Design | DSP48E1 | LUT | FF | BRAM | WNS (setup) | WHS (hold) | Est. Fmax |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `top_module` (systolic, MAX_WIDTH 256) | 9 | 301 | 504 | 1 x RAMB18 | +0.483 ns | +0.083 ns | ~199 MHz |
+| `conv_systolic` (core only, `synth_cores.tcl`) | 9 | 133 | 321 | - | +2.481 ns | - | ~330 MHz |
+| `conv_adder_tree` (core only, `synth_cores.tcl`) | 9 | 161 | 97 | - | -0.854 ns | - | ~157 MHz |
+
+Post-synthesis estimates (before place & route), 0 warnings. The adder tree is limited by its single-cycle 10-input adder (DSP output -> carry chains -> `sum` register); the systolic array only has one DSP post-adder per stage. Both are far above the 100 MHz fabric clock used on the EBAZ4205. Behavioural xsim of the same project: 64x64, 4/4 configurations bit-exact.
+
+Vivado: `vivado -mode batch -source scripts/synth/synth_cores.tcl` (default part xc7z010clg400-1, 5.5 ns; other part/period: `-tclargs <part> <period_ns>`) prints one summary line per core (DSP48E1, LUT, FF, WNS) and writes `build/synth/summary.txt`, `<core>_utilization.rpt` and `<core>_timing.rpt`. Expected: DSP48E1 = 9 per core and WNS >= 0.
 
 ---
 
@@ -559,7 +580,7 @@ The PC sends an image and a kernel over Ethernet. The ARM core (bare metal, lwIP
 **Build and run**
 
 ```bash
-# 1. simulate the wrapper (Icarus Verilog + Python)
+# 1. simulate the wrapper (Vivado xsim + Python), real core
 python tb/axi_wrapper/run_axis_tb.py --rtl RTL/systolic_aray
 
 # 2. bitstream + XSA (Vivado 2021.2 or newer), core = systolic_aray or adder_tree
