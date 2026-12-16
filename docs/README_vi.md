@@ -88,6 +88,8 @@ clock**.
 
 ## 5. Chạy thử
 
+Hướng dẫn từng bước cho người mới clone repo (tiếng Anh): [GETTING_STARTED.md](GETTING_STARTED.md).
+
 Cần Python 3 (numpy) và Vivado (trình mô phỏng xsim có sẵn trong Vivado).
 Script tự tìm Vivado trong `PATH`, biến `XILINX_VIVADO` hoặc bản cài mới nhất ở
 `C:/Xilinx/Vivado/<phiên bản>`. Thư mục làm việc của xsim nằm ở `build/sim/`.

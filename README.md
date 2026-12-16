@@ -64,6 +64,8 @@ The system processes a grayscale image through a real-time streaming pipeline:
 
 ![System Block Diagram](image/Block_Diagram.png)
 
+**Quick start:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) (clone, run every simulation, your own image, synthesis, step by step).
+
 More reading: [docs/MODULES.md](docs/MODULES.md) (how each module works inside) and [docs/README_vi.md](docs/README_vi.md) (Vietnamese overview).
 
 ---
@@ -118,6 +120,7 @@ FPGA_RealTime_Conv3x3_Processor/
 │   └── host/                                   # PC side: conv_client.py, golden model, board emulator
 ├── results/<W>x<H>/{adder_tree,systolic_array}/  # RTL outputs, previews and synthesis reports per size
 ├── docs/
+│   ├── GETTING_STARTED.md                    # step-by-step: clone, simulate, own image, synthesize
 │   ├── MODULES.md                            # module-by-module guide
 │   ├── README_vi.md                          # Vietnamese overview
 │   └── diagrams/                             # draw.io sources of every block diagram
@@ -433,6 +436,8 @@ No reset on purpose: the delay line maps to SRL16 LUTs; the valid chain carries 
 - **Postprocessing (Python):** the output `.hex` is read by `hex_to_image.py` and reconstructed into a viewable image.
 
 ### 4. Verification
+
+Step-by-step instructions for a fresh clone: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md).
 
 The golden model (`golden_model/golden_model.py`) computes the same fixed-point result as the RTL, including the zero/replicate borders: `y = clip_[0,255]((sum(w * p) + bias) >>> shift)` (sharpen: kernel `[0,-1,0; -1,5,-1; 0,-1,0]`, shift 0; blur: all 114, shift 10, i.e. `sum * 114 >>> 10`). The comparison is **strict: 100 % bit-exact, no offset search, no pass threshold.**
 
