@@ -11,7 +11,8 @@ output_*.hex written by the testbench) to a PNG, and builds preview.png:
 Run from the repository root after a simulation:
     python scripts/hex_to_image/hex_to_png.py tb/vectors/64x64
     python scripts/hex_to_image/hex_to_png.py tb/vectors/37x23 --scale 4
-The size is read from the folder name (<W>x<H>). Needs numpy + Pillow.
+The size is read from the folder name (<W>x<H>) or given with --size WxH.
+Needs numpy + Pillow.
 =============================================================================
 """
 
@@ -37,15 +38,20 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("folder", help="vector folder, e.g. tb/vectors/64x64")
     ap.add_argument("--scale", type=int, default=0, help="zoom of preview tiles (default: auto)")
+    ap.add_argument("--size", help="WxH (default: taken from the folder name)")
     a = ap.parse_args()
+    return make_previews(Path(a.folder), a.size, a.scale)
 
-    folder = Path(a.folder)
-    W, H = (int(x) for x in folder.name.lower().split("x"))
+
+def make_previews(folder, size=None, scale=0, verbose=True):
+    folder = Path(folder)
+    W, H = (int(x) for x in (size or folder.name).lower().split("x"))
     for hx in sorted(folder.glob("*.hex")):
         Image.fromarray(load(hx, W, H), mode="L").save(hx.with_suffix(".png"))
-        print(f"  {hx.with_suffix('.png')}")
+        if verbose:
+            print(f"  {hx.with_suffix('.png')}")
 
-    scale = a.scale or max(1, 256 // max(W, H))
+    scale = scale or max(1, 256 // max(W, H))
     tiles = [("input", folder / "input.hex", None)]
     tiles += [(c, folder / f"output_{c}.hex", folder / f"expected_{c}.hex") for c in CASES]
     tw, th, pad, label = W * scale, H * scale, 8, 16

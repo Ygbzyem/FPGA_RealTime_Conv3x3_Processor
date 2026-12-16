@@ -107,6 +107,7 @@ FPGA_RealTime_Conv3x3_Processor/
 ├── scripts/
 │   ├── run_sim.py                        # One-command regression (Vivado xsim): vectors + both cores + compare
 │   ├── sim_tools.py                      # Finds Vivado and runs xvlog/xelab/xsim (or Icarus) for the scripts
+│   ├── run_image.py                      # Your own image through the RTL (xsim) -> PNG results + preview
 │   ├── synth/synth_cores.tcl             # Vivado out-of-context synthesis of both cores (DSP/LUT/FF, timing)
 │   ├── vivado/                           # build_ebaz4205.tcl (block design + bitstream + XSA), PS7 preset
 │   ├── vitis/create_app.tcl              # XSCT: builds the bare-metal ELF
@@ -453,6 +454,15 @@ python golden_model/compare_my_image.py --size 64x64 --arch "Adder Tree"
 ```
 
 In the Vivado GUI: add `RTL/common/*.v` and the `RTL/<arch>/*.v` of **one** architecture as design sources, `tb/testbench_<W>x<H>.v` as simulation source, set `tb_top_module` as simulation top and add `-testplusarg DATA_DIR=<repo>/tb/vectors/<W>x<H>` to *Simulation Settings > xsim.simulate.xsim.more_options* (the GUI runs from its own folder, so use the absolute path).
+
+**Your own image** (any format Pillow reads, converted to 8-bit grayscale and resized so the longest side is 256 px unless `--size WxH` is given, up to 4095 x 4095):
+
+```powershell
+python scripts/run_image.py C:/Users/me/Pictures/cat.jpg
+python scripts/run_image.py C:/Users/me/Pictures/cat.jpg --size 320x240 --arch both
+```
+
+Results go to `build/image_test/<name>_<W>x<H>/<arch>/`: `preview.png` (input + the 4 RTL outputs, each marked OK when bit-exact with the golden model), plus `input.png`, `output_<filter>_<pad>.png` and `expected_<filter>_<pad>.png` with their `.hex` files. Any vector folder can also be turned into images with `python scripts/hex_to_image/hex_to_png.py <folder>`.
 
 Each testbench run sends every configuration (sharpen/blur x zero/replicate) as two back-to-back frames with 10 % random idle input cycles and checks every pixel, `o_sof`, `o_eol`, the output count (exactly 2 x W x H) and a constant latency.
 

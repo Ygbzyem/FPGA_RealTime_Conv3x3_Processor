@@ -111,6 +111,20 @@ vivado -mode batch -source scripts/synth/synth_cores.tcl
 Kết quả hiện tại: `tb_conv_core` đúng 46 099 / 46 099 cửa sổ cho cả hai lõi;
 `run_sim.py` **ALL PASS** trên mọi kích thước ảnh, cả zero và replicate padding.
 
+### Thử với ảnh của bạn
+
+Ảnh để ở đâu cũng được (png, jpg, bmp, ...). Script tự chuyển sang ảnh xám 8 bit,
+thu nhỏ để cạnh dài nhất là 256 px (hoặc theo `--size`), mô phỏng bằng xsim và
+so sánh từng pixel với golden model.
+
+```powershell
+python scripts/run_image.py C:/Users/me/Pictures/meo.jpg
+python scripts/run_image.py C:/Users/me/Pictures/meo.jpg --size 320x240 --arch both
+```
+
+Kết quả nằm ở `build/image_test/<tên ảnh>_<W>x<H>/<lõi>/`. Mở `preview.png` để
+xem ảnh gốc và 4 ảnh kết quả của RTL (sharpen/blur, padding zero/replicate).
+
 ## 6. Chạy trên board EBAZ4205
 
 ![Hệ thống EBAZ4205](../image/ebaz4205_system.png)
