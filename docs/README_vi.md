@@ -1,7 +1,7 @@
 # Bộ xử lý tích chập 3×3 thời gian thực trên FPGA (bản tiếng Việt)
 
-Tài liệu này dành cho người mới đọc project. Bản đầy đủ (tiếng Anh) nằm ở
-[README.md](../README.md); giải thích từng module ở [MODULES.md](MODULES.md).
+Tài liệu này dành cho người mới đọc project. Bản đầy đủ nằm ở
+[README.vi.md](../README.vi.md) (tiếng Việt) và [README.md](../README.md) (tiếng Anh); giải thích từng module ở [MODULES.md](MODULES.md).
 
 ![Sơ đồ khối tổng](../image/Block_Diagram.png)
 

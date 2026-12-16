@@ -74,7 +74,7 @@ def main() -> int:
         print(f"\n=== {img_path.name} {W}x{H} - {arch} ===")
         rtl = sorted((ROOT / "RTL" / "common").glob("*.v")) + sorted((ROOT / "RTL" / arch).glob("*.v"))
         ok, log = simulate(
-            tools, [ROOT / "tb" / "testbench_64x64.v", *rtl], "tb_top_module",
+            tools, [ROOT / "tb" / "testbench_top.v", *rtl], "tb_top_module",
             BUILD / f"image_{arch}",
             generics={"IMG_W": W, "IMG_H": H, "MAX_WIDTH": max(W, 64), "GAP_PCT": a.gap},
             plusargs={"DATA_DIR": out.as_posix()})

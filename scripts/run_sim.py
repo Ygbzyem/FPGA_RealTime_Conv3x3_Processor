@@ -93,7 +93,7 @@ def main() -> int:
             print(f"\n=== {W}x{H} - {arch_name} ===")
             rtl = sorted((ROOT / "RTL" / "common").glob("*.v")) + sorted((ROOT / "RTL" / arch).glob("*.v"))
             ok, out = simulate(
-                tools, [ROOT / "tb" / "testbench_64x64.v", *rtl], "tb_top_module",
+                tools, [ROOT / "tb" / "testbench_top.v", *rtl], "tb_top_module",
                 BUILD / f"{arch}_{W}x{H}",
                 generics={"IMG_W": W, "IMG_H": H, "MAX_WIDTH": max(W, 64), "GAP_PCT": a.gap},
                 # absolute path: the simulator runs in build/sim/<test>/

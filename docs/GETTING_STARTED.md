@@ -56,7 +56,7 @@ What it does:
    Gaussian, Sobel, Laplacian, emboss, random...), random bubbles, kernel changes
    between frames. Expect `TEST PASSED`.
 2. For 64x64, 128x128, 256x256 and 37x23 images and for both architectures:
-   generates vectors with the golden model, runs `tb/testbench_64x64.v`
+   generates vectors with the golden model, runs `tb/testbench_top.v`
    (sharpen / blur x zero / replicate padding, two frames each) and re-checks
    every output pixel in Python.
 
@@ -167,8 +167,9 @@ One project per architecture (both `top_module.v` files define the same module).
 2. *Add Files*: `RTL/common/*.v` and the 4 files of `RTL/systolic_aray/`
    (or `RTL/adder_tree/`). **Untick "Copy sources into project".**
 3. Constraints: `constraint/constraints.xdc`. Part: `xc7z010clg400-1`.
-4. *Add Sources > simulation sources*: `tb/testbench_64x64.v`; set
-   `tb_top_module` as simulation top.
+4. *Add Sources > simulation sources*: `tb/testbench_top.v`; set
+   `tb_top_module` as simulation top. It simulates 64x64 by default; for
+   another size see the note after step 6.
 5. In the Tcl Console:
    ```
    set_property -name {xsim.simulate.runtime} -value {all} -objects [get_filesets sim_1]
@@ -176,6 +177,14 @@ One project per architecture (both `top_module.v` files define the same module).
    ```
    Use the absolute path with `/`.
 6. *Run Behavioral Simulation*: four `[PASS]` lines and `ALL TESTS PASSED`.
+
+   Other size (e.g. 128x128): generate the vectors first (step 2 or
+   `golden_model.py gen`), then in the Tcl Console
+   ```
+   set_property generic {IMG_W=128 IMG_H=128} [get_filesets sim_1]
+   set_property -name {xsim.simulate.xsim.more_options} -value {-testplusarg DATA_DIR=<repo>/tb/vectors/128x128} -objects [get_filesets sim_1]
+   ```
+   Images wider than 256 also need `MAX_WIDTH=<W>` in the generic list.
 7. Synthesis: add `-mode out_of_context` to *Settings > Synthesis > More
    Options* (the core has more ports than the package has pins), then
    *Run Synthesis*, *Report Utilization* (9 DSP) and *Report Timing Summary*.

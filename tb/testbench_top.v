@@ -3,6 +3,11 @@
 // Self-checking testbench for top_module (adder tree OR systolic core:
 // compile it together with the top_module.v of the architecture to test).
 //
+// ONE testbench for every image size: IMG_W / IMG_H / MAX_WIDTH / GAP_PCT are
+// parameters, set at elaboration time (xelab -generic_top IMG_W=128 ...).
+// The default vector folder follows the size (tb/vectors/<IMG_W>x<IMG_H>);
+// +DATA_DIR=<folder> overrides it.
+//
 // For every filter (sharpen, blur) x padding (zero, replicate):
 //   - sends the same frame TWICE back-to-back (checks the frame/row counters,
 //     the last-row drain and that no data leaks from one frame to the next),
@@ -17,18 +22,19 @@
 //
 // Run: python scripts/run_sim.py   (Vivado xsim, all sizes, both cores)
 // By hand with xsim, from the repository root (one architecture at a time):
-//   xvlog tb/testbench_128x128.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
-//   xelab tb_top_module -s sim
-//   xsim sim -R -testplusarg DATA_DIR=tb/vectors/128x128
+//   xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
+//   xelab tb_top_module -s sim -generic_top IMG_W=128 -generic_top IMG_H=128
+//   xsim sim -R               (vectors from tb/vectors/128x128)
+// Default size (no -generic_top): 64x64.
 //
 // Signals are driven with non-blocking assignments right after the clock edge
 // and sampled on the clock edge -> no TB/DUT race.
 // ============================================================================
 module tb_top_module;
 
-    parameter IMG_W     = 128;          // image width
-    parameter IMG_H     = 128;          // image height
-    parameter MAX_WIDTH = 256;         // line buffer depth of the DUT
+    parameter IMG_W     = 64;          // image width  (2 .. MAX_WIDTH)
+    parameter IMG_H     = 64;          // image height (>= 2)
+    parameter MAX_WIDTH = 256;         // line buffer depth of the DUT (>= IMG_W)
     parameter GAP_PCT   = 10;          // % of cycles with data_valid_in = 0
     localparam N        = IMG_W * IMG_H;
 
@@ -190,9 +196,13 @@ module tb_top_module;
     // ------------------------------------------------------------------
     initial begin
         if (!$value$plusargs("DATA_DIR=%s", data_dir))
-            data_dir = "tb/vectors/128x128";
+            $sformat(data_dir, "tb/vectors/%0dx%0d", IMG_W, IMG_H);
         $sformat(fname, "%0s/input.hex", data_dir);
         $readmemh(fname, img);
+        if (IMG_W > MAX_WIDTH) begin
+            $display("[LOG] ERROR: IMG_W=%0d > MAX_WIDTH=%0d (set -generic_top MAX_WIDTH=...)", IMG_W, MAX_WIDTH);
+            $finish;
+        end
         $display("[LOG] %0dx%0d image, vectors from %0s, GAP_PCT=%0d", IMG_W, IMG_H, data_dir, GAP_PCT);
 
         repeat (4) @(posedge i_clk);

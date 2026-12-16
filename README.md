@@ -1,5 +1,16 @@
 # FPGA_RealTime_Conv3x3_Processor
 
+**English** | [Tiếng Việt](README.vi.md)
+
+[![HDL](https://img.shields.io/badge/HDL-Verilog--2001-1f6feb)](RTL)
+[![Vivado](https://img.shields.io/badge/Vivado-2020.2-orange)](docs/GETTING_STARTED.md)
+[![Simulation](https://img.shields.io/badge/xsim-bit--exact%20PASS-brightgreen)](docs/GETTING_STARTED.md)
+[![DSP](https://img.shields.io/badge/DSP48E1-9%20per%20core-8a2be2)](#66-convolution-core)
+[![Board](https://img.shields.io/badge/Board-EBAZ4205%20%28Zynq--7010%29-c51a4a)](#12-on-board-deployment-ebaz4205)
+[![AXI](https://img.shields.io/badge/Interface-AXI4--Stream%20%2B%20AXI4--Lite-555555)](#67-conv3x3_axis_top)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+`#FPGA` `#Verilog` `#Image-Processing` `#Convolution` `#Systolic-Array` `#Adder-Tree` `#DSP48E1` `#Zynq` `#EBAZ4205` `#AXI4-Stream` `#Vivado` `#Real-Time`
 ---
 
 ## 1. Project Description
@@ -66,7 +77,7 @@ The system processes a grayscale image through a real-time streaming pipeline:
 
 **Quick start:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) (clone, run every simulation, your own image, synthesis, step by step).
 
-More reading: [docs/MODULES.md](docs/MODULES.md) (how each module works inside) and [docs/README_vi.md](docs/README_vi.md) (Vietnamese overview).
+More reading: [docs/MODULES.md](docs/MODULES.md) (how each module works inside) and [docs/README_vi.md](docs/README_vi.md) (short Vietnamese overview). Full Vietnamese README: [README.vi.md](README.vi.md).
 
 ---
 
@@ -96,9 +107,7 @@ FPGA_RealTime_Conv3x3_Processor/
 │   ├── constraints.xdc                   # clock constraint for the stand-alone cores
 │   └── ebaz4205.xdc                      # EBAZ4205 pins (Ethernet PHY over EMIO, LEDs)
 ├── tb/
-│   ├── testbench_64x64.v                       # self-checking top-level testbench, 64x64 vectors
-│   ├── testbench_128x128.v                     # self-checking top-level testbench, 128x128 vectors
-│   ├── testbench_256x256.v                     # self-checking top-level testbench, 256x256 vectors
+│   ├── testbench_top.v                         # self-checking top-level testbench, any size (IMG_W/IMG_H parameters)
 │   ├── tb_conv_core.v                          # self-checking core testbench, 36 kernels, both cores
 │   ├── vectors/<W>x<H>/                        # input.hex + expected_<filter>_<pad>.hex (golden model)
 │   └── axi_wrapper/                            # wrapper testbench (tb_conv3x3_axis_top.v, core_model.v, run_axis_tb.py)
@@ -125,7 +134,8 @@ FPGA_RealTime_Conv3x3_Processor/
 │   ├── README_vi.md                          # Vietnamese overview
 │   └── diagrams/                             # draw.io sources of every block diagram
 ├── image/                                  # block diagrams (png/svg) + figures
-└── README.md
+├── README.md                               # this file (English)
+└── README.vi.md                            # Vietnamese README
 ```
 
 ---
@@ -146,7 +156,7 @@ FPGA_RealTime_Conv3x3_Processor/
 | 10 | `conv3x3_axis_top` | `RTL/axi_wrapper/conv3x3_axis_top.v` | AXI4-Stream in/out + AXI4-Lite wrapper of the convolution core; the IP placed next to the AXI DMA in the Zynq block design. |
 | 11 | `conv3x3_axi_lite_regs` | `RTL/axi_wrapper/conv3x3_axi_lite_regs.v` | AXI4-Lite register file: 9 kernel coefficients, shift, bias, image size, border mode, status and cycle counter. |
 | 12 | `sync_fifo` | `RTL/axi_wrapper/sync_fifo.v` | First-word-fall-through output FIFO (4096 x 8 bit) that absorbs AXI-Stream backpressure. |
-| 13 | `tb_top_module` | `tb/testbench_<W>x<H>.v` | Self-checking top-level testbench: drives frames with random idle cycles, checks every pixel against the golden model. |
+| 13 | `tb_top_module` | `tb/testbench_top.v` | Self-checking top-level testbench: drives frames with random idle cycles, checks every pixel against the golden model. |
 | 14 | `tb_conv_core` | `tb/tb_conv_core.v` | Self-checking core testbench: both cores vs. a reference model, 46,099 windows, 36 kernels, latency checked. |
 | 15 | `tb_conv3x3_axis_top` | `tb/axi_wrapper/tb_conv3x3_axis_top.v` | Self-checking wrapper testbench: AXI-Lite configuration, AXI-Stream frames with random stalls. |
 
@@ -421,7 +431,7 @@ No reset on purpose: the delay line maps to SRL16 LUTs; the valid chain carries 
 ### 1. Input Stage
 
 - **Preprocessing (Python):** The original image is converted into an 8-bit pixel value matrix (0–255) using `image_to_hex.py`, saved to `input_data.hex`.
-- **Data Loading:** During simulation (`tb/testbench_<W>x<H>.v`), the `.hex` file is read and pushed pixel-by-pixel into `i_pixel` (one pixel per accepted clock, random idle cycles allowed).
+- **Data Loading:** During simulation (`tb/testbench_top.v`), the `.hex` file is read and pushed pixel-by-pixel into `i_pixel` (one pixel per accepted clock, random idle cycles allowed).
 
 ### 2. Processing Stage
 
@@ -447,18 +457,18 @@ The simulator is **Vivado xsim** (`xvlog` / `xelab` / `xsim`, shipped with every
 # one command: core unit test + vectors + both cores + all sizes + strict compare
 python scripts/run_sim.py
 python scripts/run_sim.py --sizes 64x64 37x23                          # only some sizes
-python scripts/run_sim.py --vivado-bin "C:/Xilinx/Vivado/2023.2/bin"   # Vivado not on PATH
+python scripts/run_sim.py --vivado-bin "C:/Xilinx/Vivado/2020.2/bin"   # Vivado not on PATH
 python scripts/run_sim.py --sim iverilog                               # Icarus instead of xsim
 
 # or by hand with xsim, from the repo root (adder tree, 64x64)
 python golden_model/golden_model.py gen --input-hex results/64x64/adder_tree/input_data_64.hex --width 64 --height 64 --out tb/vectors/64x64
-xvlog tb/testbench_64x64.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
-xelab tb_top_module -s sim
-xsim sim -R -testplusarg DATA_DIR=tb/vectors/64x64
+xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
+xelab tb_top_module -s sim                 # other size: add -generic_top IMG_W=128 -generic_top IMG_H=128
+xsim sim -R                                # vectors from tb/vectors/<IMG_W>x<IMG_H> (or -testplusarg DATA_DIR=...)
 python golden_model/compare_my_image.py --size 64x64 --arch "Adder Tree"
 ```
 
-In the Vivado GUI: add `RTL/common/*.v` and the `RTL/<arch>/*.v` of **one** architecture as design sources, `tb/testbench_<W>x<H>.v` as simulation source, set `tb_top_module` as simulation top and add `-testplusarg DATA_DIR=<repo>/tb/vectors/<W>x<H>` to *Simulation Settings > xsim.simulate.xsim.more_options* (the GUI runs from its own folder, so use the absolute path).
+In the Vivado GUI: add `RTL/common/*.v` and the `RTL/<arch>/*.v` of **one** architecture as design sources, `tb/testbench_top.v` as simulation source, set `tb_top_module` as simulation top and add `-testplusarg DATA_DIR=<repo>/tb/vectors/<W>x<H>` to *Simulation Settings > xsim.simulate.xsim.more_options* (the GUI runs from its own folder, so use the absolute path). The testbench simulates 64x64 by default; for another size set the parameters in the Tcl Console: `set_property generic {IMG_W=128 IMG_H=128} [get_filesets sim_1]` (add `MAX_WIDTH=<W>` above 256).
 
 **Your own image** (any format Pillow reads, converted to 8-bit grayscale and resized so the longest side is 256 px unless `--size WxH` is given, up to 4095 x 4095):
 
@@ -598,7 +608,7 @@ The PC sends an image and a kernel over Ethernet. The ARM core (bare metal, lwIP
 # 1. simulate the wrapper (Vivado xsim + Python), real core
 python tb/axi_wrapper/run_axis_tb.py --rtl RTL/systolic_aray
 
-# 2. bitstream + XSA (Vivado 2021.2 or newer), core = systolic_aray or adder_tree
+# 2. bitstream + XSA (Vivado 2020.2 or newer), core = systolic_aray or adder_tree
 vivado -mode batch -source scripts/vivado/build_ebaz4205.tcl -tclargs systolic_aray
 
 # 3. bare-metal app (Vitis Classic XSCT)
