@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1000" viewBox="0 0 1640 1000" font-family="Helvetica, Arial, Liberation Sans, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="ar_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3" markerHeight="3" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_coef" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+</defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="820.0" y="34" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle">conv_adder_tree: 9 parallel multipliers (9 x DSP48E1) + 1-cycle adder tree</text>
+<text x="820.0" y="64" font-size="13" font-style="italic" fill="#444444" text-anchor="middle">RTL/adder_tree/cnn_adder_tree.v.  o_pixel = clip[0,255]( (sum w_k * p_k + bias) &gt;&gt;&gt; shift ).  1 pixel/clk, latency 5 clk.</text>
+<rect x="200" y="100" width="1240" height="800" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="210" y="124" font-size="16" font-weight="bold" fill="#000000" text-anchor="start">conv_adder_tree  #(ACC_WIDTH = 20)</text>
+<text x="12" y="293" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">p11..p33</text>
+<polyline points="10,300 200,300" fill="none" stroke="#000000" stroke-width="4.0" marker-end="url(#ar_bus)"/>
+<text x="12" y="333" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_kernel[71:0]</text>
+<polyline points="10,340 200,340" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<polyline points="200,300 330,300" fill="none" stroke="#000000" stroke-width="4.0"/>
+<polyline points="200,340 345,340" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4"/>
+<polyline points="330,300 330,155 330,690" fill="none" stroke="#000000" stroke-width="4.0"/>
+<polyline points="345,340 345,165 345,700" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4"/>
+<polyline points="330,162 420,162" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="162" r="4" fill="#000000"/>
+<polyline points="345,184 420,184" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="184" r="4" fill="#000000"/>
+<rect x="420" y="150" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="171.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 1:  m1 = p11 x w1</text>
+<text x="535.0" y="188.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,175 760,324" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,224 420,224" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="224" r="4" fill="#000000"/>
+<polyline points="345,246 420,246" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="246" r="4" fill="#000000"/>
+<rect x="420" y="212" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="233.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 2:  m2 = p12 x w2</text>
+<text x="535.0" y="250.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,237 760,348" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,286 420,286" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="286" r="4" fill="#000000"/>
+<polyline points="345,308 420,308" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="308" r="4" fill="#000000"/>
+<rect x="420" y="274" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="295.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 3:  m3 = p13 x w3</text>
+<text x="535.0" y="312.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,299 760,372" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,348 420,348" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="348" r="4" fill="#000000"/>
+<polyline points="345,370 420,370" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="370" r="4" fill="#000000"/>
+<rect x="420" y="336" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="357.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 4:  m4 = p21 x w4</text>
+<text x="535.0" y="374.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,361 760,396" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,410 420,410" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="410" r="4" fill="#000000"/>
+<polyline points="345,432 420,432" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="432" r="4" fill="#000000"/>
+<rect x="420" y="398" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="419.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 5:  m5 = p22 x w5</text>
+<text x="535.0" y="436.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,423 760,420" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,472 420,472" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="472" r="4" fill="#000000"/>
+<polyline points="345,494 420,494" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="494" r="4" fill="#000000"/>
+<rect x="420" y="460" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="481.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 6:  m6 = p23 x w6</text>
+<text x="535.0" y="498.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,485 760,444" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,534 420,534" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="534" r="4" fill="#000000"/>
+<polyline points="345,556 420,556" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="556" r="4" fill="#000000"/>
+<rect x="420" y="522" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="543.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 7:  m7 = p31 x w7</text>
+<text x="535.0" y="560.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,547 760,468" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,596 420,596" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="596" r="4" fill="#000000"/>
+<polyline points="345,618 420,618" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="618" r="4" fill="#000000"/>
+<rect x="420" y="584" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="605.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 8:  m8 = p32 x w8</text>
+<text x="535.0" y="622.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,609 760,492" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="330,658 420,658" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="330" cy="658" r="4" fill="#000000"/>
+<polyline points="345,680 420,680" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="345" cy="680" r="4" fill="#000000"/>
+<rect x="420" y="646" width="230" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="535.0" y="667.75" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">DSP 9:  m9 = p33 x w9</text>
+<text x="535.0" y="684.65" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">AREG/BREG -&gt; MREG (stages 1-2)</text>
+<polyline points="650,671 760,516" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="760" y="290" width="170" height="250" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="845.0" y="380.85" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stage 3</text>
+<text x="845.0" y="399.05" font-size="13" fill="#000000" text-anchor="middle">adder tree</text>
+<text x="845.0" y="415.95" font-size="12" fill="#000000" text-anchor="middle">sum = m1 + ... + m9</text>
+<text x="845.0" y="431.55" font-size="12" fill="#000000" text-anchor="middle">+ bias</text>
+<text x="845.0" y="447.15000000000003" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">20-bit signed,</text>
+<text x="845.0" y="461.45000000000005" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">one register stage</text>
+<text x="12" y="738" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_bias[15:0]</text>
+<polyline points="10,745 200,745" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<polyline points="200,745 700,745 700,600 790,600" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="790" y="575" width="110" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="845.0" y="596.4499999999999" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">bias_d1, d2</text>
+<text x="845.0" y="612.05" font-size="11" fill="#000000" text-anchor="middle">2 FF stages</text>
+<polyline points="845,575 845,540" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<polyline points="930,415 990,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="960.0" y="408.0" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">sum</text>
+<rect x="990" y="360" width="130" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1055.0" y="403.6" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stage 4</text>
+<text x="1055.0" y="421.8" font-size="12" fill="#000000" text-anchor="middle">scaled =</text>
+<text x="1055.0" y="437.40000000000003" font-size="12" fill="#000000" text-anchor="middle">sum &gt;&gt;&gt; shift</text>
+<polyline points="1120,415 1170,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1170" y="360" width="130" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1235.0" y="404.25" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Stage 5</text>
+<text x="1235.0" y="422.45" font-size="12" fill="#000000" text-anchor="middle">clip to [0, 255]</text>
+<text x="1235.0" y="438.05" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">o_pixel reg</text>
+<polyline points="1300,415 1580,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="1455" y="405" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">o_pixel [7:0]</text>
+<text x="12" y="783" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_shift[3:0]</text>
+<polyline points="10,790 200,790" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<polyline points="200,790 960,790 960,680 990,680" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="990" y="655" width="130" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1055.0" y="676.4499999999999" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_d1..d3</text>
+<text x="1055.0" y="692.05" font-size="11" fill="#000000" text-anchor="middle">3 FF stages</text>
+<polyline points="1055,655 1055,470" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<text x="12" y="828" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">data_valid_in</text>
+<polyline points="10,835 200,835" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<polyline points="200,835 1170,835" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<rect x="1170" y="810" width="130" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1235.0" y="831.4499999999999" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">valid_sr</text>
+<text x="1235.0" y="847.05" font-size="11" fill="#000000" text-anchor="middle">4-bit shift reg</text>
+<polyline points="1300,835 1390,835 1390,455 1580,455" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="1455" y="480" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">data_valid_out</text>
+<text x="12" y="863" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_clk</text>
+<polyline points="10,870 200,870" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="12" y="883" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_reset</text>
+<polyline points="10,890 200,890" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="215" y="885" font-size="11" font-style="italic" fill="#000000" text-anchor="start">synchronous active-high reset</text>
+<text x="1255" y="610" font-size="12" font-style="italic" fill="#000000" text-anchor="middle">All 9 products of ONE window are summed</text>
+<text x="1255" y="625.6" font-size="12" font-style="italic" fill="#000000" text-anchor="middle">in a single cycle: long combinational path,</text>
+<text x="1255" y="641.2" font-size="12" font-style="italic" fill="#000000" text-anchor="middle">which the systolic core splits into 9 stages.</text>
+<text x="820" y="950" font-size="12" font-style="italic" fill="#444444" text-anchor="middle">Legend:  thick black = pixel bus,  black = data,  dashed = kernel / shift / bias,  thin = control</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphYWZhM2ExYS1lYTk1LTQ3M2QtOTI4Yi1iODM3OWQxMDJmNTAAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHd0AEWZXB0nlKreSAIim+4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxZDZjZjY5My1lNTI0LTQwY2EtYTExNy1hMmQ0N2Y2NzIwYWVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoROtHSZnyB+Vc3o5ll4LRuwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggiFf6Y2YxlgCybx3cvUrWyAYlQzXtkiIp4q2W3adkJMGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNV5Xx0lfAoVKS+kuNVV0NoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFisO959iGdZxmQrYiDy697qHojBHExwsLVQqJVvqoZbZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GT6wZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmFhZmEzYTFhLWVhOTUtNDczZC05MjhiLWI4Mzc5ZDEwMmY1MC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjI4ZmY5YzYyLTNhNzItNDFkYy04YTZiLWQwNDBiM2ZiYTY1N3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCIV/pjZjGWALJvHdy9StbIBiVDNe2SIinirZbdp2QkwaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggjD2JByLHHHHZIrQZld0ApX8QYfM1SJ8GmihZSSNe8heiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggeTrmElq3Gy7TCTjr0s295D3ctsPc83tgowZm3WJFL3t0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQO9fWrDhQvNR8Qho0dVIXMsKUFaiJjMQRxS1LOExbUoOqDbx4LriQpbQw/wwW9jlf79zeZ5bDHoU5sG+tRhSL5U=</c2pa:manifest></metadata></svg>
