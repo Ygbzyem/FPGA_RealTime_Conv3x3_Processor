@@ -2,106 +2,50 @@
 =============================================================================
 compare_my_image.py
 -----------------------------------------------------------------------------
-Script CHAY TRUC TIEP. Copy 1 trong 6 khoi config (tu file
-config_blocks_6runs.py) DAN DE vao vung "SUA CAC DUONG DAN" ben duoi,
-roi chay:
+Check the RTL output files written by the testbench (ModelSim or Icarus)
+against the golden model: 100 % bit-exact, no offset, no threshold.
 
-    python3 compare_my_image.py
+Run from the repository root AFTER the simulation:
 
-Lam du 6 lan (moi lan dan 1 khoi khac vao) - du lieu se CONG DON vao
-verification_logs/, khong ghi de.
+    python golden_model/compare_my_image.py --size 64x64 --arch "Adder Tree"
+
+It compares tb/vectors/<size>/output_<filter>_<pad>.hex for the 2 filters
+(sharpen, blur) x 2 paddings (zero, replicate) and appends the results to
+golden_model/verification_logs/verification_log.csv.
+(For the full automatic regression with Icarus: python scripts/run_sim.py)
 =============================================================================
 """
 
-from golden_model import verify_from_input_hex, print_log_summary
+import argparse
+import sys
+from pathlib import Path
 
-# =============================================================================
-# >>> SUA CAC DUONG DAN + NHAN O DAY <<<
-# Dan de 1 trong 6 khoi tu config_blocks_6runs.py vao thay the 6 dong duoi day
-# =============================================================================
+import golden_model as gm
 
-# ---------- KHOI 1: 64x64 - ADDER TREE ----------
-INPUT_HEX_PATH = "C:/Users/tungd/OneDrive/Desktop/results/64x64/adder_tree/input_data_64.hex"
-RTL_SHARP_HEX  = "C:/Users/tungd/OneDrive/Desktop/results/64x64/adder_tree/output_sharp_64.hex"
-RTL_BLUR_HEX   = "C:/Users/tungd/OneDrive/Desktop/results/64x64/adder_tree/output_blur_64.hex"
-IMG_SIZE       = 64
-RUN_LABEL      = "64x64_adder"
-ARCHITECTURE   = "Adder Tree"
+ROOT = Path(__file__).resolve().parent.parent
 
- 
-# ---------- KHOI 2: 64x64 - SYSTOLIC ARRAY ----------
-#INPUT_HEX_PATH = "C:/Users/tungd/OneDrive/Desktop/results/64x64/systolic_array/input_data_64.hex"
-#RTL_SHARP_HEX  = "C:/Users/tungd/OneDrive/Desktop/results/64x64/systolic_array/output_sharp_64.hex"
-#RTL_BLUR_HEX   = "C:/Users/tungd/OneDrive/Desktop/results/64x64/systolic_array/output_blur_64.hex"
-#IMG_SIZE       = 64
-#RUN_LABEL      = "64x64_systolic"
-#ARCHITECTURE   = "Systolic Array"
- 
- 
-# ---------- KHOI 3: 128x128 - ADDER TREE ----------
-#INPUT_HEX_PATH = "C:/Users/tungd/OneDrive/Desktop/results/128x128/adder_tree/input_data_128.hex"
-#RTL_SHARP_HEX  = "C:/Users/tungd/OneDrive/Desktop/results/128x128/adder_tree/output_sharp_128.hex"
-#RTL_BLUR_HEX   = "C:/Users/tungd/OneDrive/Desktop/results/128x128/adder_tree/output_blur_128.hex"
-#IMG_SIZE       = 128
-#RUN_LABEL      = "128x128_adder"
-#ARCHITECTURE   = "Adder Tree"
- 
- 
-# ---------- KHOI 4: 128x128 - SYSTOLIC ARRAY ----------
-#INPUT_HEX_PATH = "C:/Users/tungd/OneDrive/Desktop/results/128x128/systolic_array/input_data_128.hex"
-#RTL_SHARP_HEX  = "C:/Users/tungd/OneDrive/Desktop/results/128x128/systolic_array/output_sharp_128.hex"
-#RTL_BLUR_HEX   = "C:/Users/tungd/OneDrive/Desktop/results/128x128/systolic_array/output_blur_128.hex"
-#IMG_SIZE       = 128
-#RUN_LABEL      = "128x128_systolic"
-#ARCHITECTURE   = "Systolic Array"
- 
- 
-# ---------- KHOI 5: 256x256 - ADDER TREE ----------
-#INPUT_HEX_PATH = "C:/Users/tungd/OneDrive/Desktop/results/256x256/adder_tree/input_data_256.hex"
-#RTL_SHARP_HEX  = "C:/Users/tungd/OneDrive/Desktop/results/256x256/adder_tree/output_sharp_256.hex"
-#RTL_BLUR_HEX   = "C:/Users/tungd/OneDrive/Desktop/results/256x256/adder_tree/output_blur_256.hex"
-#IMG_SIZE       = 256
-#RUN_LABEL      = "256x256_adder"
-#ARCHITECTURE   = "Adder Tree"
- 
- 
-# ---------- KHOI 6: 256x256 - SYSTOLIC ARRAY ----------
-#INPUT_HEX_PATH = "C:/Users/tungd/OneDrive/Desktop/results/256x256/systolic_array/input_data_256.hex"
-#RTL_SHARP_HEX  = "C:/Users/tungd/OneDrive/Desktop/results/256x256/systolic_array/output_sharp_256.hex"
-#RTL_BLUR_HEX   = "C:/Users/tungd/OneDrive/Desktop/results/256x256/systolic_array/output_blur_256.hex"
-#IMG_SIZE       = 256
-#RUN_LABEL      = "256x256_systolic"
-#ARCHITECTURE   = "Systolic Array"
 
-# =============================================================================
-# NGUONG PASS/FAIL - KHONG CAN SUA
-# =============================================================================
-PASS_THRESHOLD = 95.0
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--size", default="64x64", help="WxH, e.g. 64x64 or 37x23")
+    ap.add_argument("--arch", default="Adder Tree", help="label for the log")
+    ap.add_argument("--vectors", help="vector folder (default tb/vectors/<size>)")
+    a = ap.parse_args()
 
-# =============================================================================
-# TU DONG CHAY - KHONG CAN SUA PHAN DUOI NAY
-# =============================================================================
+    W, H = (int(x) for x in a.size.lower().split("x"))
+    vec = Path(a.vectors) if a.vectors else ROOT / "tb" / "vectors" / f"{W}x{H}"
+    fails = 0
+    for filt in gm.PRESETS:
+        for pad in gm.PAD_MODES:
+            fails += gm.main(["compare", "--width", str(W), "--height", str(H),
+                              "--input-hex", str(vec / "input.hex"),
+                              "--rtl-hex", str(vec / f"output_{filt}_{pad}.hex"),
+                              "--filter", filt, "--pad", pad,
+                              "--label", f"{W}x{H}", "--arch", a.arch, "--log"])
+    print("\nRESULT:", "PASS - RTL is 100 % bit-exact with the golden model" if fails == 0
+          else f"FAIL - {fails} case(s) differ, see the *.diff.png files in {vec}")
+    return 1 if fails else 0
+
 
 if __name__ == "__main__":
-    print(f"Dang so sanh '{RUN_LABEL}' ({ARCHITECTURE}) voi ket qua RTL...\n")
-    results = verify_from_input_hex(
-        input_hex_path=INPUT_HEX_PATH,
-        rtl_sharp_hex_path=RTL_SHARP_HEX,
-        rtl_blur_hex_path=RTL_BLUR_HEX,
-        size=IMG_SIZE,
-        run_label=RUN_LABEL,
-        architecture=ARCHITECTURE,
-        pass_threshold=PASS_THRESHOLD,
-    )
-
-    print("\n=====================================================")
-    if results.get('sharpen', {}).get('PASS') and results.get('blur', {}).get('PASS'):
-        print("KET QUA: PASS - RTL khop bit-exact voi golden model")
-    else:
-        print("KET QUA: CO SAI LECH - xem chi tiet match_rate_pct o tren")
-        print("Anh diff_sharp.png / diff_blur.png trong thu muc real_image_check/")
-        print("se cho thay CHINH XAC pixel nao bi sai (cang sang = cang lech nhieu)")
-    print("=====================================================\n")
-
-    # In bang tong hop tat ca cac lan da chay tu truoc den gio
-    print_log_summary()
+    sys.exit(main())

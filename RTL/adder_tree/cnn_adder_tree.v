@@ -1,140 +1,118 @@
-module conv_adder_tree (
-input i_clk,
-input i_reset,
-input data_valid_in,
-input mode,                 // 0 = sharpening, 1 = blur (giu dung quy uoc cua top_module hien tai)
+// ============================================================================
+// conv_adder_tree - 3x3 convolution core, parallel multipliers + adder tree.
+//
+//   o_pixel = clip_[0,255]( (sum_{k=1..9} w_k * p_k + bias) >>> shift )
+//
+// Architecture
+//   * 9 multipliers work on the SAME window in the same cycle (9 DSP48E1,
+//     using the AREG/BREG + MREG pipeline registers).
+//   * The 9 products and the bias are summed in ONE combinational adder tree
+//     (one register stage). This is the long critical path that the systolic
+//     version (conv_systolic) breaks into 9 single-add stages.
+//   * Shift and bias travel with their window, so the kernel can change on any
+//     window boundary without mixing two kernels in one output pixel.
+//
+// Coefficient packing: identical to conv_systolic,
+//   i_kernel[8k-1 -: 8] = w_k for p11 p12 p13 p21 p22 p23 p31 p32 p33.
+//
+// Latency: LATENCY = 5 cycles from (data_valid_in, p11..p33) to
+//          (data_valid_out, o_pixel):
+//          input reg -> product reg -> adder tree -> shift -> clip
+// ============================================================================
+(* use_dsp = "yes" *)
+module conv_adder_tree #(
+    parameter ACC_WIDTH = 20
+)(
+    input               i_clk,
+    input               i_reset,          // synchronous, active-high
+    input               data_valid_in,
 
-input [7:0] p11, p12, p13,
-input [7:0] p21, p22, p23,
-input [7:0] p31, p32, p33,
-output reg [7:0] o_pixel,
-output reg data_valid_out
+    input      [71:0]   i_kernel,         // 9 x signed 8-bit coefficients
+    input      [3:0]    i_shift,          // arithmetic right shift
+    input      [15:0]   i_bias,           // signed, added before the shift
+
+    input      [7:0]    p11, p12, p13,
+    input      [7:0]    p21, p22, p23,
+    input      [7:0]    p31, p32, p33,
+
+    output reg [7:0]    o_pixel,
+    output reg          data_valid_out
 );
 
-// ============================================================================
-// GHI CHU KHI GOP TU cnn_sharpening.v + cnn_blur.v:
-//
-//  mode duoc "bam" (latch) qua tung tang pipeline bang mode_d1, mode_d2,
-//    de tang cuoi biet dung logic sharpen hay blur - vi 2 file goc xu ly
-//    khac nhau hoan toan o tang cuoi (sharpen clip truc tiep, blur nhan 114
-//    roi shift). Neu khong luu mode theo tung tang, mode doi giua chung
-//    se lam sai ket qua cac pixel dang o giua pipeline.
-// ============================================================================
+    localparam LATENCY = 5;
 
-reg signed [15:0] mult11, mult12, mult13;
-reg signed [15:0] mult21, mult22, mult23;
-reg signed [15:0] mult31, mult32, mult33;
-reg delay_valid_1;
-reg mode_d1;
+    wire [71:0] pix_bus = {p33, p32, p31, p23, p22, p21, p13, p12, p11};
 
-reg signed [19:0] sum_p;   // 20-bit du cho ca 2 truong hop (blur can rong nhat: -2295..2295)
-reg delay_valid_2;
-reg mode_d2;
+    // ------------------------------------------------------------------------
+    // Stage 1 (AREG/BREG) and stage 2 (MREG): 9 parallel multipliers.
+    // ------------------------------------------------------------------------
+    reg signed [8:0]  a_r [1:9];
+    reg signed [7:0]  b_r [1:9];
+    reg signed [16:0] m_r [1:9];
+    integer k;
 
-// --------------------------------------------------------------------------
-// TANG 1: chon he so theo mode, nhan song song (giong cau truc parallel
-// multipliers cua 2 file goc, chi khac la chon he so bang if/else theo mode)
-// --------------------------------------------------------------------------
-always @(posedge i_clk or posedge i_reset) begin
-    if (i_reset) begin
-        mult11 <= 16'd0; mult12 <= 16'd0; mult13 <= 16'd0;
-        mult21 <= 16'd0; mult22 <= 16'd0; mult23 <= 16'd0;
-        mult31 <= 16'd0; mult32 <= 16'd0; mult33 <= 16'd0;
-        delay_valid_1 <= 1'b0;
-        mode_d1 <= 1'b0;
-    end
-    else if (data_valid_in) begin
-        if (mode == 1'b0) begin
-            // SHARPENING - dung he so tu cnn_sharpening.v goc
-            // (0 -1 0 / -1 5 -1 / 0 -1 0) - cac vi tri he so = 0 gan thang 0,
-            // khong can nhan, giong cnn_sharpening.v goc luoc bo 11,13,31,33
-            mult11 <= 16'sd0;
-            mult12 <= $signed({1'b0, p12}) * -8'sd1;
-            mult13 <= 16'sd0;
-            mult21 <= $signed({1'b0, p21}) * -8'sd1;
-            mult22 <= $signed({1'b0, p22}) * 8'sd5;
-            mult23 <= $signed({1'b0, p23}) * -8'sd1;
-            mult31 <= 16'sd0;
-            mult32 <= $signed({1'b0, p32}) * -8'sd1;
-            mult33 <= 16'sd0;
+    always @(posedge i_clk) begin
+        if (i_reset) begin
+            for (k = 1; k <= 9; k = k + 1) begin
+                a_r[k] <= 9'sd0;
+                b_r[k] <= 8'sd0;
+                m_r[k] <= 17'sd0;
+            end
         end
         else begin
-            // BLUR - dung he so tu cnn_blur.v goc (tat ca = 1, chia sau o tang cuoi)
-            mult11 <= $signed({1'b0, p11});
-            mult12 <= $signed({1'b0, p12});
-            mult13 <= $signed({1'b0, p13});
-            mult21 <= $signed({1'b0, p21});
-            mult22 <= $signed({1'b0, p22});
-            mult23 <= $signed({1'b0, p23});
-            mult31 <= $signed({1'b0, p31});
-            mult32 <= $signed({1'b0, p32});
-            mult33 <= $signed({1'b0, p33});
+            for (k = 1; k <= 9; k = k + 1) begin
+                a_r[k] <= $signed({1'b0, pix_bus[8*k-1 -: 8]});
+                b_r[k] <= i_kernel[8*k-1 -: 8];
+                m_r[k] <= a_r[k] * b_r[k];
+            end
         end
-        delay_valid_1 <= data_valid_in;
-        mode_d1 <= mode;
     end
-    else begin
-        // DA THEM nhanh nay (cnn_blur.v goc bi thieu) de dam bao delay_valid_1
-        // luon ve 0 khi khong co du lieu vao, tranh valid gia khi dung streaming.
-        delay_valid_1 <= 1'b0;
-    end
-end
 
-// --------------------------------------------------------------------------
-// TANG 2: Adder Tree - dung chung 1 phep cong cho ca 2 mode. Voi sharpening,
-// mult11/13/31/33 luon = 0 nen khong anh huong ket qua, giu duoc dung ket qua
-// nhu cnn_sharpening.v goc (chi cong 5 so hac).
-// --------------------------------------------------------------------------
-always @(posedge i_clk or posedge i_reset) begin
-    if (i_reset) begin
-        sum_p <= 20'sd0;
-        delay_valid_2 <= 1'b0;
-        mode_d2 <= 1'b0;
+    // bias and shift follow their window through the pipeline
+    reg [15:0] bias_d1, bias_d2;
+    reg [3:0]  shift_d1, shift_d2, shift_d3;
+    always @(posedge i_clk) begin
+        bias_d1  <= i_bias;   bias_d2  <= bias_d1;
+        shift_d1 <= i_shift;  shift_d2 <= shift_d1;  shift_d3 <= shift_d2;
     end
-    else if (delay_valid_1) begin
-        sum_p <= mult11 + mult12 + mult13 + mult21 + mult22 + mult23 + mult31 + mult32 + mult33;
-        delay_valid_2 <= delay_valid_1;
-        mode_d2 <= mode_d1;
-    end
-    else begin
-        delay_valid_2 <= 1'b0;
-    end
-end
 
-// --------------------------------------------------------------------------
-// TANG 3: Output + Overflow check - re nhanh theo mode_d2 vi sharpen va blur
-// xu ly khac nhau hoan toan o day (sharpen clip truc tiep; blur nhan he so
-// 114/1024 ~ 1/9 roi shift)
-// --------------------------------------------------------------------------
-wire signed [30:0] temp_sum_comb = sum_p * 114;   // 1/9 xap xi = 114 / 1024 (2^10)
-
-always @(posedge i_clk or posedge i_reset) begin
-    if (i_reset) begin
-        o_pixel <= 8'd0;
-        data_valid_out <= 1'b0;
+    // ------------------------------------------------------------------------
+    // Stage 3: single-cycle adder tree of 9 products + bias.
+    // ------------------------------------------------------------------------
+    reg signed [ACC_WIDTH-1:0] sum;
+    always @(posedge i_clk) begin
+        if (i_reset) sum <= {ACC_WIDTH{1'b0}};
+        else         sum <= ((m_r[1] + m_r[2]) + (m_r[3] + m_r[4]))
+                          + ((m_r[5] + m_r[6]) + (m_r[7] + m_r[8]))
+                          + (m_r[9] + $signed(bias_d2));
     end
-    else if (delay_valid_2) begin
-        if (mode_d2 == 1'b0) begin
-            // SHARPENING - giong het cnn_sharpening.v goc
-            if (sum_p < 0)
-                o_pixel <= 8'd0;
-            else if (sum_p > 255)
-                o_pixel <= 8'd255;
-            else
-                o_pixel <= sum_p[7:0];
+
+    // ------------------------------------------------------------------------
+    // Stage 4: normalise (arithmetic shift). Stage 5: clip to 8 bit.
+    // ------------------------------------------------------------------------
+    reg signed [ACC_WIDTH-1:0] scaled;
+    always @(posedge i_clk) begin
+        if (i_reset) scaled <= {ACC_WIDTH{1'b0}};
+        else         scaled <= sum >>> shift_d3;
+    end
+
+    reg [LATENCY-2:0] valid_sr;
+    always @(posedge i_clk) begin
+        if (i_reset) valid_sr <= {(LATENCY-1){1'b0}};
+        else         valid_sr <= {valid_sr[LATENCY-3:0], data_valid_in};
+    end
+
+    always @(posedge i_clk) begin
+        if (i_reset) begin
+            o_pixel        <= 8'd0;
+            data_valid_out <= 1'b0;
         end
         else begin
-            // BLUR - cung logic cnn_blur.v goc nhung tinh dung trong 1 chu ky
-            if ((temp_sum_comb >>> 10) > 8'd255)
-                o_pixel <= 8'd255;
-            else
-                o_pixel <= temp_sum_comb[17:10];
+            if (scaled < 0)                         o_pixel <= 8'd0;
+            else if (scaled > $signed(20'sd255))    o_pixel <= 8'd255;
+            else                                    o_pixel <= scaled[7:0];
+            data_valid_out <= valid_sr[LATENCY-2];
         end
-        data_valid_out <= delay_valid_2;
     end
-    else begin
-        data_valid_out <= 1'b0;
-    end
-end
 
 endmodule

@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="990" viewBox="0 0 1900 990" font-family="Helvetica, Arial, Liberation Sans, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="ar_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3" markerHeight="3" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_coef" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+</defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="950.0" y="34" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle">conv_systolic: 9-PE weight-stationary systolic array (9 x DSP48E1)</text>
+<text x="950.0" y="64" font-size="13" font-style="italic" fill="#444444" text-anchor="middle">RTL/systolic_aray/cnn_systolic.v.  o_pixel = clip[0,255]( (sum w_k * p_k + bias) &gt;&gt;&gt; shift ).  1 pixel/clk, latency 13 clk.</text>
+<rect x="200" y="100" width="1490" height="700" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.5"/>
+<text x="210" y="124" font-size="16" font-weight="bold" fill="#000000" text-anchor="start">conv_systolic  #(ACC_WIDTH = 20)</text>
+<text x="12" y="168" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">p11..p33 [9x8]</text>
+<polyline points="10,175 200,175" fill="none" stroke="#000000" stroke-width="4.0" marker-end="url(#ar_bus)"/>
+<text x="12" y="223" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_kernel[71:0]</text>
+<polyline points="10,230 200,230" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<polyline points="200,230 215,230 215,205" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4"/>
+<polyline points="200,175 1356.0,175" fill="none" stroke="#000000" stroke-width="4.0"/>
+<polyline points="200,205 1368.0,205" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4"/>
+<text x="285" y="168" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">p_k</text>
+<text x="285" y="225" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">w_k = i_kernel[8k-1 -: 8]</text>
+<polyline points="428.0,175 428.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="428.0" cy="175" r="4" fill="#000000"/>
+<polyline points="440.0,205 440.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="440.0" cy="205" r="4" fill="#000000"/>
+<rect x="380" y="245" width="96" height="62" rx="8" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="428.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="428.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 0</text>
+<text x="428.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w1, p_k}</text>
+<polyline points="428.0,307 428.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="440.0,307 440.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="380" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="428.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE1</text>
+<text x="428.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="428.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="428.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="428.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p11 x w1</text>
+<text x="428.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum1 @ t+3</text>
+<polyline points="476,415 496,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="544.0,175 544.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="544.0" cy="175" r="4" fill="#000000"/>
+<polyline points="556.0,205 556.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="556.0" cy="205" r="4" fill="#000000"/>
+<rect x="496" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="544.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="544.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 1</text>
+<text x="544.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w2, p_k}</text>
+<polyline points="544.0,307 544.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="556.0,307 556.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="496" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="544.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE2</text>
+<text x="544.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="544.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="544.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="544.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p12 x w2</text>
+<text x="544.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum2 @ t+4</text>
+<polyline points="592,415 612,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="660.0,175 660.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="660.0" cy="175" r="4" fill="#000000"/>
+<polyline points="672.0,205 672.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="672.0" cy="205" r="4" fill="#000000"/>
+<rect x="612" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="660.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="660.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 2</text>
+<text x="660.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w3, p_k}</text>
+<polyline points="660.0,307 660.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="672.0,307 672.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="612" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="660.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE3</text>
+<text x="660.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="660.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="660.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="660.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p13 x w3</text>
+<text x="660.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum3 @ t+5</text>
+<polyline points="708,415 728,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="776.0,175 776.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="776.0" cy="175" r="4" fill="#000000"/>
+<polyline points="788.0,205 788.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="788.0" cy="205" r="4" fill="#000000"/>
+<rect x="728" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="776.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="776.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 3</text>
+<text x="776.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w4, p_k}</text>
+<polyline points="776.0,307 776.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="788.0,307 788.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="728" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="776.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE4</text>
+<text x="776.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="776.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="776.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="776.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p21 x w4</text>
+<text x="776.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum4 @ t+6</text>
+<polyline points="824,415 844,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="892.0,175 892.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="892.0" cy="175" r="4" fill="#000000"/>
+<polyline points="904.0,205 904.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="904.0" cy="205" r="4" fill="#000000"/>
+<rect x="844" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="892.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="892.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 4</text>
+<text x="892.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w5, p_k}</text>
+<polyline points="892.0,307 892.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="904.0,307 904.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="844" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="892.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE5</text>
+<text x="892.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="892.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="892.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="892.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p22 x w5</text>
+<text x="892.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum5 @ t+7</text>
+<polyline points="940,415 960,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1008.0,175 1008.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="1008.0" cy="175" r="4" fill="#000000"/>
+<polyline points="1020.0,205 1020.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="1020.0" cy="205" r="4" fill="#000000"/>
+<rect x="960" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1008.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="1008.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 5</text>
+<text x="1008.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w6, p_k}</text>
+<polyline points="1008.0,307 1008.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1020.0,307 1020.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="960" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1008.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE6</text>
+<text x="1008.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="1008.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="1008.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="1008.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p23 x w6</text>
+<text x="1008.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum6 @ t+8</text>
+<polyline points="1056,415 1076,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1124.0,175 1124.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="1124.0" cy="175" r="4" fill="#000000"/>
+<polyline points="1136.0,205 1136.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="1136.0" cy="205" r="4" fill="#000000"/>
+<rect x="1076" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1124.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="1124.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 6</text>
+<text x="1124.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w7, p_k}</text>
+<polyline points="1124.0,307 1124.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1136.0,307 1136.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="1076" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1124.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE7</text>
+<text x="1124.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="1124.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="1124.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="1124.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p31 x w7</text>
+<text x="1124.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum7 @ t+9</text>
+<polyline points="1172,415 1192,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1240.0,175 1240.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="1240.0" cy="175" r="4" fill="#000000"/>
+<polyline points="1252.0,205 1252.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="1252.0" cy="205" r="4" fill="#000000"/>
+<rect x="1192" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1240.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="1240.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 7</text>
+<text x="1240.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w8, p_k}</text>
+<polyline points="1240.0,307 1240.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1252.0,307 1252.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="1192" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1240.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE8</text>
+<text x="1240.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="1240.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="1240.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="1240.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p32 x w8</text>
+<text x="1240.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum8 @ t+10</text>
+<polyline points="1288,415 1308,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1356.0,175 1356.0,245" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<circle cx="1356.0" cy="175" r="4" fill="#000000"/>
+<polyline points="1368.0,205 1368.0,245" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="1368.0" cy="205" r="4" fill="#000000"/>
+<rect x="1308" y="245" width="96" height="62" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1356.0" y="264.65" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="1356.0" y="280.25" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 8</text>
+<text x="1356.0" y="295.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">{w9, p_k}</text>
+<polyline points="1356.0,307 1356.0,360" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1368.0,307 1368.0,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="1308" y="360" width="96" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1356.0" y="390.25" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">PE9</text>
+<text x="1356.0" y="409.75" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">systolic_pe</text>
+<text x="1356.0" y="424.05" font-size="12" fill="#000000" text-anchor="middle">DSP48E1</text>
+<text x="1356.0" y="439.65000000000003" font-size="11" fill="#000000" text-anchor="middle">P = PCIN</text>
+<text x="1356.0" y="453.95000000000005" font-size="11" fill="#000000" text-anchor="middle">+ p33 x w9</text>
+<text x="1356.0" y="488" font-size="11" font-style="italic" fill="#444444" text-anchor="middle">psum9 @ t+11</text>
+<text x="450.0" y="330" font-size="10" font-style="italic" fill="#444444" text-anchor="start">wire (no delay)</text>
+<text x="12" y="408" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_bias[15:0]</text>
+<polyline points="10,415 220,415" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="220" y="385" width="90" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="265.0" y="410.79999999999995" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="265.0" y="426.4" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 2</text>
+<polyline points="310,415 380,415" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<text x="345" y="382.0" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">psum0 =</text>
+<text x="345" y="395.75" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">sext(bias)</text>
+<polyline points="1404,415 1444,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1444" y="360" width="110" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1499.0" y="395.5" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Stage 12</text>
+<text x="1499.0" y="412.4" font-size="12" fill="#000000" text-anchor="middle">scaled =</text>
+<text x="1499.0" y="428.0" font-size="12" fill="#000000" text-anchor="middle">psum9</text>
+<text x="1499.0" y="443.6" font-size="12" fill="#000000" text-anchor="middle">&gt;&gt;&gt; shift</text>
+<polyline points="1554,415 1584,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1584" y="360" width="110" height="110" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1639.0" y="396.15000000000003" font-size="13" font-weight="bold" fill="#000000" text-anchor="middle">Stage 13</text>
+<text x="1639.0" y="413.05" font-size="12" fill="#000000" text-anchor="middle">clip to</text>
+<text x="1639.0" y="428.65000000000003" font-size="12" fill="#000000" text-anchor="middle">[0, 255]</text>
+<text x="1639.0" y="444.25000000000006" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">o_pixel reg</text>
+<polyline points="1694,415 1830,415" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="1700" y="405" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">o_pixel [7:0]</text>
+<text x="12" y="553" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_shift[3:0]</text>
+<polyline points="10,560 200,560" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<polyline points="200,560 900,560" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="900" y="530" width="140" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="970.0" y="555.8" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">shift_delay</text>
+<text x="970.0" y="571.4" font-size="12" fill="#000000" text-anchor="middle">DEPTH = 11</text>
+<polyline points="1040,560 1499,560 1499,470" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<text x="12" y="633" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">data_valid_in</text>
+<polyline points="10,640 200,640" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<polyline points="200,640 900,640" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<rect x="900" y="610" width="140" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="970.0" y="636.4499999999999" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">valid_sr</text>
+<text x="970.0" y="652.05" font-size="11" fill="#000000" text-anchor="middle">12-bit shift reg</text>
+<polyline points="1040,640 1639,640 1639,470" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<polyline points="1639,640 1720,640 1720,455 1830,455" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<circle cx="1639" cy="640" r="4" fill="#000000"/>
+<text x="1735" y="480" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">data_valid_out</text>
+<text x="12" y="713" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_clk</text>
+<polyline points="10,720 200,720" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="12" y="743" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_reset</text>
+<polyline points="10,750 200,750" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="215" y="712" font-size="11" font-style="italic" fill="#000000" text-anchor="start">to every register (posedge)</text>
+<text x="215" y="726.3" font-size="11" font-style="italic" fill="#000000" text-anchor="start">i_reset: synchronous, active-high; resets PE registers,</text>
+<text x="215" y="740.5999999999999" font-size="11" font-style="italic" fill="#000000" text-anchor="start">valid_sr and outputs. Skew lines have no reset (SRL16).</text>
+<text x="1200" y="715" font-size="13" font-style="italic" fill="#000000" text-anchor="middle">Latency 13 clk = 8 (skew of PE9) + 3 (AREG/BREG, MREG, PREG) + 2 (shift, clip).</text>
+<text x="1200" y="731.9" font-size="13" font-style="italic" fill="#000000" text-anchor="middle">Every cycle all 9 DSPs work, each on a different window; partial sums flow PE1 -&gt; PE9 on the DSP cascade.</text>
+<text x="1200" y="748.8" font-size="13" font-style="italic" fill="#000000" text-anchor="middle">Weights, bias and shift travel with their window, so the kernel can change between two windows.</text>
+<rect x="200" y="825" width="370" height="158" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="385.0" y="847" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Legend</text>
+<polyline points="218,873 295,873" fill="none" stroke="#000000" stroke-width="4.0" marker-end="url(#ar_bus)"/>
+<text x="310" y="878" font-size="13" fill="#000000" text-anchor="start">bus</text>
+<polyline points="218,905 295,905" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="310" y="910" font-size="13" fill="#000000" text-anchor="start">pixel / partial-sum data</text>
+<polyline points="218,937 295,937" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<text x="310" y="942" font-size="13" fill="#000000" text-anchor="start">kernel coefficients / shift / bias, dashed</text>
+<polyline points="218,969 295,969" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="310" y="974" font-size="13" fill="#000000" text-anchor="start">control (valid, clk, reset), thin</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToxNmVlMzY4Mi01NzhjLTQ4OGQtYjlmNi00MDZhZjI1NTA0N2UAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaC0NVFzcIY1H2TIJNyx7XHQAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5M2UwMzVjOC00Yjc1LTQ4YmYtOGVjNS1iOWI4Y2JmMzJkMTNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNosC5GKR9PtDYCJd8gEeNZowAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggj4RxPoRjyaUOgWknHofqiUs4Jc6I5BMwg08HXZ4ooS6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaL6qg+Vsm/WnW22OoOjG3nYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKsnw1Ky4lENayq+1MxxfxA+SH2jQnf7Rx/bK1ghBAguZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GWkwZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjE2ZWUzNjgyLTU3OGMtNDg4ZC1iOWY2LTQwNmFmMjU1MDQ3ZS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjcwNjU0YjFhLTA2YzgtNDM5My1iNDQ3LWE2YjMxN2I1ZDJiYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCPhHE+hGPJpQ6BaSceh+qJSzglzojkEzCDTwddniihLqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg8Cx6vgRwfOBIBgGx+7zMcOyUkNfKszEAhcDkoniO9I6iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggMCOb7LQSlBZbXxAjIuzVGHxio0b0b2W4H1wMbGSooB50Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAVQw9/27lQPU9jeK3doepChgknMqzK7gqk2pRO69We/hSyN2XOaeNWyo2UonmLVQe7eNAVz7hn3dnNOah3IzJg=</c2pa:manifest></metadata></svg>

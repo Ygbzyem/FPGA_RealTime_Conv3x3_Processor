@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1180" viewBox="0 0 2000 1180" font-family="Helvetica, Arial, Liberation Sans, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="ar_data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_bus" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="3" markerHeight="3" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_ctrl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+<marker id="ar_coef" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.4" markerHeight="4.4" markerUnits="strokeWidth" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000000"/></marker>
+</defs><rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="1000.0" y="34" font-size="22" font-weight="bold" fill="#000000" text-anchor="middle">FPGA Real-Time 3x3 Image Convolution Processor: Top-Level Block Diagram</text>
+<text x="1000.0" y="64" font-size="13" font-style="italic" fill="#444444" text-anchor="middle">RTL/&lt;arch&gt;/top_module.v.  1 pixel/clk streaming, runtime 3x3 kernel, W x H output per frame (zero / replicate borders).  Both cores share the same front end.</text>
+<rect x="200" y="95" width="1480" height="860" rx="8" fill="#F5F5F5" stroke="#666666" stroke-width="1.5"/>
+<text x="210" y="119" font-size="16" font-weight="bold" fill="#000000" text-anchor="start">top_module  #(MAX_WIDTH)</text>
+<text x="12" y="143" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_clk, i_reset</text>
+<polyline points="10,150 200,150" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="215" y="140" font-size="11" font-style="italic" fill="#000000" text-anchor="start">to every register (sync, active-high reset)</text>
+<text x="12" y="218" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">data_valid_in</text>
+<polyline points="10,225 260,225" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="12" y="283" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_img_width / i_img_height [11:0]</text>
+<polyline points="10,290 260,290" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="12" y="493" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_pixel [7:0]</text>
+<polyline points="10,500 260,500" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="12" y="633" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_pad_mode</text>
+<polyline points="10,640 600,640" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="12" y="743" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_kernel [71:0]</text>
+<polyline points="10,750 600,750" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<text x="12" y="788" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_shift [3:0]</text>
+<polyline points="10,795 600,795" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<text x="12" y="833" font-size="14" font-weight="bold" fill="#000000" text-anchor="start">i_bias [15:0]</text>
+<polyline points="10,840 600,840" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<rect x="260" y="190" width="260" height="150" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="390.0" y="238.6" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">frame_ctrl</text>
+<text x="390.0" y="259.4" font-size="12" fill="#000000" text-anchor="middle">row / column counters</text>
+<text x="390.0" y="275.0" font-size="12" fill="#000000" text-anchor="middle">border flags, last-row drain</text>
+<text x="390.0" y="290.6" font-size="12" fill="#000000" text-anchor="middle">o_ready, o_sof, o_eol</text>
+<text x="390.0" y="306.20000000000005" font-size="12" fill="#000000" text-anchor="middle">o_frame_start</text>
+<rect x="260" y="440" width="260" height="120" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="390.0" y="489.2" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">line_buffer</text>
+<text x="390.0" y="510.0" font-size="12" fill="#000000" text-anchor="middle">2 rows in one dual-port RAM</text>
+<text x="390.0" y="525.6" font-size="12" fill="#000000" text-anchor="middle">MAX_WIDTH x 16 bit (BRAM)</text>
+<polyline points="390,340 390,440" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="450" y="395.0" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">advance, col</text>
+<rect x="600" y="420" width="260" height="250" rx="8" fill="#FFF2CC" stroke="#D6B656" stroke-width="1.5"/>
+<text x="730.0" y="519.25" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">window_3x3</text>
+<text x="730.0" y="540.05" font-size="12" fill="#000000" text-anchor="middle">3x3 register window</text>
+<text x="730.0" y="555.65" font-size="12" fill="#000000" text-anchor="middle">+ zero / replicate</text>
+<text x="730.0" y="571.25" font-size="12" fill="#000000" text-anchor="middle">border padding</text>
+<text x="730.0" y="586.85" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">(2 register stages)</text>
+<polyline points="520,500 600,500" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="560.0" y="493.0" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">q1..q3</text>
+<polyline points="520,290 730,290 730,420" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="640" y="280.0" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">center_valid, top/bottom/left/right</text>
+<rect x="600" y="730" width="260" height="130" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="1.5"/>
+<text x="730.0" y="777.0500000000001" font-size="16" font-weight="bold" fill="#000000" text-anchor="middle">kernel_regs</text>
+<text x="730.0" y="797.85" font-size="12" fill="#000000" text-anchor="middle">shadow registers</text>
+<text x="730.0" y="813.45" font-size="12" fill="#000000" text-anchor="middle">9 x w (signed 8), shift, bias</text>
+<text x="730.0" y="829.0500000000001" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">reset = identity kernel</text>
+<polyline points="520,320 560,320 560,710 700,710 700,730" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="640" y="702.0" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">frame_start -&gt; i_update</text>
+<rect x="930" y="140" width="700" height="790" rx="8" fill="none" stroke="#666666" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="1280.0" y="162" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Convolution core: one per build</text>
+<text x="1280.0" y="180.2" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">RTL/adder_tree/top_module.v  or  RTL/systolic_aray/top_module.v</text>
+<rect x="955" y="195" width="650" height="310" rx="8" fill="#D5E8D4" stroke="#82B366" stroke-width="1.5"/>
+<text x="1280.0" y="218" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">conv_adder_tree</text>
+<text x="1280.0" y="237.5" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">RTL/adder_tree/cnn_adder_tree.v  -  latency 5 clk</text>
+<rect x="975" y="265" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1035.0" y="306.5" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">Stage 1-2</text>
+<text x="1035.0" y="322.1" font-size="12" fill="#000000" text-anchor="middle">9 x DSP48E1</text>
+<text x="1035.0" y="337.70000000000005" font-size="11" fill="#000000" text-anchor="middle">m_k = p_k x w_k</text>
+<text x="1035.0" y="352.00000000000006" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">same window</text>
+<polyline points="1095,325 1135,325" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1135" y="265" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1195.0" y="306.5" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">Stage 3</text>
+<text x="1195.0" y="322.1" font-size="12" fill="#000000" text-anchor="middle">adder tree</text>
+<text x="1195.0" y="337.70000000000005" font-size="11" fill="#000000" text-anchor="middle">sum m_k + bias</text>
+<text x="1195.0" y="352.00000000000006" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">1 cycle</text>
+<polyline points="1255,325 1295,325" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1295" y="265" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1355.0" y="320.79999999999995" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">Stage 4</text>
+<text x="1355.0" y="336.4" font-size="12" fill="#000000" text-anchor="middle">&gt;&gt;&gt; shift</text>
+<polyline points="1415,325 1455,325" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1455" y="265" width="120" height="120" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1515.0" y="320.79999999999995" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">Stage 5</text>
+<text x="1515.0" y="336.4" font-size="12" fill="#000000" text-anchor="middle">clip 0..255</text>
+<text x="1280" y="420" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">All 9 products of ONE window summed in one cycle</text>
+<text x="1280" y="434.3" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">(long combinational path, low latency).</text>
+<rect x="955" y="530" width="650" height="380" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="1.5"/>
+<text x="1280.0" y="553" font-size="15" font-weight="bold" fill="#000000" text-anchor="middle">conv_systolic</text>
+<text x="1280.0" y="572.5" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">RTL/systolic_aray/cnn_systolic.v  -  latency 13 clk</text>
+<rect x="975" y="600" width="610" height="50" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1280.0" y="628.3000000000001" font-size="11" fill="#000000" text-anchor="middle">input skew: shift_delay, tap k delayed k-1 clk  ({w_k, p_k}), bias 2 clk, shift 11 clk</text>
+<rect x="975" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="997.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE1</text>
+<polyline points="997,650 997,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1019,720 1039,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1039" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1061.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE2</text>
+<polyline points="1061,650 1061,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1083,720 1103,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1103" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1125.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE3</text>
+<polyline points="1125,650 1125,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1147,720 1167,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1167" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1189.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE4</text>
+<polyline points="1189,650 1189,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1211,720 1231,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1231" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1253.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE5</text>
+<polyline points="1253,650 1253,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1275,720 1295,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1295" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1317.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE6</text>
+<polyline points="1317,650 1317,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1339,720 1359,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1359" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1381.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE7</text>
+<polyline points="1381,650 1381,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1403,720 1423,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1423" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1445.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE8</text>
+<polyline points="1445,650 1445,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1467,720 1487,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1487" y="690" width="44" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1509.0" y="723.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">PE9</text>
+<polyline points="1509,650 1509,690" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<rect x="1551" y="690" width="34" height="60" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1568.0" y="723.3000000000001" font-size="11" font-weight="bold" fill="#000000" text-anchor="middle">&gt;&gt;&gt;</text>
+<polyline points="1531,720 1551,720" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="1280" y="790" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">PE = systolic_pe = 1 DSP48E1 (AREG/BREG, MREG, PREG).</text>
+<text x="1280" y="804.3" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">Partial sum flows PE1 -&gt; PE9 on the DSP cascade; bias enters PE1.</text>
+<text x="1280" y="818.5999999999999" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">All 9 PEs busy every cycle, each on a different window.</text>
+<text x="1280" y="832.8999999999999" font-size="11" font-style="italic" fill="#000000" text-anchor="middle">Output stage: &gt;&gt;&gt; shift, then clip 0..255.</text>
+<polyline points="860,540 900,540 900,325 975,325" fill="none" stroke="#000000" stroke-width="4.0" marker-end="url(#ar_bus)"/>
+<polyline points="900,540 900,625 975,625" fill="none" stroke="#000000" stroke-width="4.0" marker-end="url(#ar_bus)"/>
+<circle cx="900" cy="540" r="4" fill="#000000"/>
+<text x="904" y="300" font-size="11" font-weight="bold" fill="#000000" text-anchor="start">p11..p33</text>
+<text x="904" y="314.3" font-size="10" font-style="italic" fill="#000000" text-anchor="start">+ valid</text>
+<polyline points="860,795 915,795 915,360 975,360" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<polyline points="915,795 915,640 975,640" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<circle cx="915" cy="795" r="4" fill="#000000"/>
+<text x="868" y="885" font-size="12" font-weight="bold" fill="#000000" text-anchor="end">kernel,</text>
+<text x="868" y="900.6" font-size="12" font-weight="bold" fill="#000000" text-anchor="end">shift, bias</text>
+<polyline points="1575,325 1650,325 1650,520 1760,520" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<polyline points="1585,720 1650,720 1650,520" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="1770" y="512" font-size="15" font-weight="bold" fill="#000000" text-anchor="start">o_pixel [7:0]</text>
+<polyline points="1665,560 1760,560" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="1770" y="566" font-size="15" font-weight="bold" fill="#000000" text-anchor="start">data_valid_out</text>
+<polyline points="1650,560 1665,560 1665,104 480,104 480,190" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="1000" y="89.0" font-size="12" font-weight="bold" fill="#000000" text-anchor="middle">data_valid_out -&gt; output counters (o_sof / o_eol)</text>
+<polyline points="520,220 570,220 570,118 1730,118 1730,220 1760,220" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="1770" y="226" font-size="15" font-weight="bold" fill="#000000" text-anchor="start">o_ready</text>
+<polyline points="520,250 585,250 585,130 1715,130 1715,290 1760,290" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="1770" y="296" font-size="15" font-weight="bold" fill="#000000" text-anchor="start">o_sof, o_eol</text>
+<rect x="200" y="985" width="1000" height="170" rx="8" fill="#FFE6CC" stroke="#D79B00" stroke-width="1.5"/>
+<text x="700.0" y="1043.0" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">EBAZ4205 build: conv3x3_axis_top (RTL/axi_wrapper/)</text>
+<text x="700.0" y="1061.2" font-size="12" fill="#000000" text-anchor="middle">AXI DMA MM2S -&gt; s_axis (8-bit) -&gt; top_module -&gt; sync_fifo (4096 x 8) -&gt; m_axis -&gt; AXI DMA S2MM</text>
+<text x="700.0" y="1076.8" font-size="12" fill="#000000" text-anchor="middle">ARM (PS) -&gt; AXI4-Lite conv3x3_axi_lite_regs: kernel, shift, bias, size, border, status, cycles</text>
+<text x="700.0" y="1092.3999999999999" font-size="12" font-style="italic" fill="#000000" text-anchor="middle">Credit flow control: a pixel is accepted only while the FIFO has room for it.</text>
+<text x="700.0" y="1107.9999999999998" font-size="12" font-style="italic" fill="#000000" text-anchor="middle">See image/ebaz4205_system.png and image/conv3x3_axis_top.png.</text>
+<rect x="1300" y="985" width="370" height="158" rx="8" fill="#FFFFFF" stroke="#666666" stroke-width="1.5"/>
+<text x="1485.0" y="1007" font-size="14" font-weight="bold" fill="#000000" text-anchor="middle">Legend</text>
+<polyline points="1318,1033 1395,1033" fill="none" stroke="#000000" stroke-width="4.0" marker-end="url(#ar_bus)"/>
+<text x="1410" y="1038" font-size="13" fill="#000000" text-anchor="start">bus</text>
+<polyline points="1318,1065 1395,1065" fill="none" stroke="#000000" stroke-width="2.5" marker-end="url(#ar_data)"/>
+<text x="1410" y="1070" font-size="13" fill="#000000" text-anchor="start">pixel / partial-sum data</text>
+<polyline points="1318,1097 1395,1097" fill="none" stroke="#000000" stroke-width="2.0" stroke-dasharray="7 4" marker-end="url(#ar_coef)"/>
+<text x="1410" y="1102" font-size="13" fill="#000000" text-anchor="start">kernel coefficients / shift / bias, dashed</text>
+<polyline points="1318,1129 1395,1129" fill="none" stroke="#000000" stroke-width="1.5" marker-end="url(#ar_ctrl)"/>
+<text x="1410" y="1134" font-size="13" fill="#000000" text-anchor="start">control (valid, clk, reset), thin</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1MGQ1ZDA3NS0zMTY2LTRiN2MtOWVlOS0xOTc3ODcwNGFjMzMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLM+tShQD97dgteEDdXlAGAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpmZGE4ZjRkMC04NjM0LTRkMWQtYWQ1OC00N2UxNTU3Y2MwMjRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoFUAwrkx5eGef2nR+LrTxSgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg+MGc9g734PFokPf8bfqnJWLQalKA3MUabxuEBvgjnzCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaG1hQc8nn6y8X2k4h+x2IgwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIHlCkhK4YPzEcI84BrGqVz9UgAsVtLHIfHrSv3GSE8jbZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GU/FZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjUwZDVkMDc1LTMxNjYtNGI3Yy05ZWU5LTE5Nzc4NzA0YWMzMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjUwZjdkMjcxLWI4M2EtNDNmYi05NDIzLTVjOWQ0MzcxMWE5ZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCD4wZz2Dvfg8WiQ9/xt+qclYtBqUoDcxRpvG4QG+COfMKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggRumeHhNf502AMC5POP1+otG19JhdFR1jD89f3YrMejWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggqL1A9yWh8f8WW3kVhwyb9pLijDbxIqDuJWQR3cG+ZMZ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQGdPOdwGR+bCnBIzbkuT8PywL/plnQaUw/GX0HUAYowM5u471qwleY8r1atTMwVUtrWW0vMdkVt/4a1XGbl9iek=</c2pa:manifest></metadata></svg>
