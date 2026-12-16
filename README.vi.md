@@ -18,8 +18,8 @@
 
 Dự án hiện thực một bộ xử lý ảnh thời gian thực trên FPGA, dùng phép tích chập 3x3 để chạy các bộ lọc ảnh thông dụng như làm mờ (Blur) và làm nét (Sharpen). Lõi tích chập, tức phần cộng dồn 9 tích của cửa sổ 3x3, được hiện thực bằng **hai kiến trúc phần cứng khác nhau**:
 
-1. **Adder Tree** (`cnn_adder_tree.v`): 9 bộ nhân (9 DSP48E1) cùng làm trên một cửa sổ, 9 tích được cộng tổ hợp trong một chu kỳ clock bằng một cây bộ cộng.
-2. **Systolic Array** (`cnn_systolic.v` + `systolic_pe.v` + `shift_delay.v`): cùng phép cộng 9 số hạng đó được tách thành một chuỗi 9 phần tử xử lý (PE), mỗi PE một DSP48E1, nối với nhau qua đường cascade của DSP. Mỗi PE làm một phép nhân và một phép cộng mỗi chu kỳ, cả 9 PE chạy song song trên 9 cửa sổ khác nhau.
+1. **Adder Tree** (`conv3x3_adder_tree.v`): 9 bộ nhân (9 DSP48E1) cùng làm trên một cửa sổ, 9 tích được cộng tổ hợp trong một chu kỳ clock bằng một cây bộ cộng.
+2. **Systolic Array** (`conv3x3_systolic.v` + `systolic_pe.v` + `shift_delay.v`): cùng phép cộng 9 số hạng đó được tách thành một chuỗi 9 phần tử xử lý (PE), mỗi PE một DSP48E1, nối với nhau qua đường cascade của DSP. Mỗi PE làm một phép nhân và một phép cộng mỗi chu kỳ, cả 9 PE chạy song song trên 9 cửa sổ khác nhau.
 
 Kernel 3x3 **không viết cứng**: 9 hệ số có dấu, một giá trị dịch (shift) để chuẩn hoá và một bias là các ngõ vào lúc chạy, nên mọi bộ lọc (sharpen, blur, Gaussian, Sobel, Laplacian, emboss, ...) đều nạp được mà không cần tổng hợp lại. Thiết kế nhắm tới board Zynq-7010 (EBAZ4205) qua một wrapper AXI4-Stream / AXI4-Lite (Mục 12).
 
@@ -78,7 +78,7 @@ Hệ thống xử lý ảnh xám qua một pipeline dạng luồng (streaming) t
 
 **Bắt đầu nhanh:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) (clone, chạy toàn bộ mô phỏng, thử ảnh của bạn, synthesis, từng bước một).
 
-Đọc thêm: [docs/MODULES.md](docs/MODULES.md) (cách từng module hoạt động bên trong) và [docs/README_vi.md](docs/README_vi.md) (tóm tắt tiếng Việt cho người mới).
+Đọc thêm: [docs/MODULES.md](docs/MODULES.md) (cách từng module hoạt động bên trong) và [docs/README_vi.md](docs/README_vi.md) (tóm tắt tiếng Việt cho người mới). Xuất ảnh ra LCD trên board: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md).
 
 ---
 
@@ -93,17 +93,19 @@ FPGA_RealTime_Conv3x3_Processor/
 │   │   ├── window_3x3.v                        # Cửa sổ trượt 3x3 + đệm biên zero/replicate
 │   │   └── kernel_regs.v                       # Thanh ghi đệm: 9 hệ số, shift, bias (nạp ở đầu khung)
 │   ├── adder_tree/                       # Kiến trúc Adder Tree
-│   │   ├── cnn_adder_tree.v                    # conv_adder_tree: 9 bộ nhân DSP + cây cộng 1 chu kỳ
-│   │   └── top_module.v                        # Top-level dùng conv_adder_tree
+│   │   ├── conv3x3_adder_tree.v                # conv3x3_adder_tree: 9 bộ nhân DSP + cây cộng 1 chu kỳ
+│   │   └── top_module.v                        # Top-level dùng conv3x3_adder_tree
 │   ├── systolic_aray/                    # Kiến trúc Systolic Array
 │   │   ├── shift_delay.v                       # Dây trễ DEPTH chu kỳ (SRL), căn lệch (skew)
 │   │   ├── systolic_pe.v                       # 1 phần tử xử lý = 1 phép nhân-cộng trên DSP48E1
-│   │   ├── cnn_systolic.v                      # conv_systolic: 9 PE nối chuỗi cascade DSP
-│   │   └── top_module.v                        # Top-level dùng conv_systolic
-│   └── axi_wrapper/                      # Tích hợp SoC (AXI4-Stream + AXI4-Lite)
-│       ├── conv3x3_axis_top.v                  # Top của IP đặt trong block design Zynq
-│       ├── conv3x3_axi_lite_regs.v             # Tệp thanh ghi AXI4-Lite (kernel, kích thước, điều khiển, trạng thái)
-│       └── sync_fifo.v                         # FIFO ngõ ra (4096 x 8, BRAM) chịu backpressure
+│   │   ├── conv3x3_systolic.v                  # conv3x3_systolic: 9 PE nối chuỗi cascade DSP
+│   │   └── top_module.v                        # Top-level dùng conv3x3_systolic
+│   ├── axi_wrapper/                      # Tích hợp SoC (AXI4-Stream + AXI4-Lite)
+│   │   ├── conv3x3_axis_top.v                  # Top của IP đặt trong block design Zynq
+│   │   ├── conv3x3_axi_lite_regs.v             # Tệp thanh ghi AXI4-Lite (kernel, kích thước, điều khiển, trạng thái)
+│   │   └── sync_fifo.v                         # FIFO ngõ ra (4096 x 8, BRAM) chịu backpressure
+│   └── lcd/                          # Xuất ảnh ra LCD SPI ILI9488 3.5" (EBAZ4205)
+│       └── ili9488_spi_ctrl.v                  # Bộ điều khiển ghi SPI: lệnh qua AXI4-Lite + điểm ảnh qua AXI4-Stream
 ├── constraint/
 │   ├── constraints.xdc                   # ràng buộc clock cho các lõi chạy riêng
 │   └── ebaz4205.xdc                      # chân EBAZ4205 (PHY Ethernet qua EMIO, LED)
@@ -132,6 +134,7 @@ FPGA_RealTime_Conv3x3_Processor/
 ├── docs/
 │   ├── GETTING_STARTED.md                    # từng bước: clone, mô phỏng, ảnh riêng, synthesis
 │   ├── MODULES.md                            # hướng dẫn từng module
+│   ├── LCD_ILI9488.md                        # LCD ILI9488 3.5" + cảm ứng trên EBAZ4205
 │   ├── README_vi.md                          # tóm tắt tiếng Việt cho người mới
 │   └── diagrams/                             # file nguồn draw.io của mọi sơ đồ khối
 ├── image/                                  # sơ đồ khối (png/svg) + hình minh hoạ
@@ -150,8 +153,8 @@ FPGA_RealTime_Conv3x3_Processor/
 | 3 | `line_buffer` | `line_buffer.v` | Lưu 2 dòng ảnh trước trong một RAM hai cổng (hợp với BRAM), xuất một cột gồm 3 hàng. |
 | 4 | `window_3x3` | `window_3x3.v` | Tạo cửa sổ 3x3 (p11 đến p33) và đệm zero/replicate ở biên ảnh. |
 | 5 | `kernel_regs` | `kernel_regs.v` | Thanh ghi đệm cho kernel lúc chạy: hệ số / shift / bias mới có hiệu lực từ đầu khung kế tiếp. Giá trị reset = kernel đồng nhất (identity). |
-| 6 | `conv_adder_tree` | `cnn_adder_tree.v` | Lõi tích chập **Adder Tree**: 9 bộ nhân DSP48E1 trên cùng một cửa sổ, các tích + bias được cộng trong một cây cộng tổ hợp, rồi dịch và kẹp. Độ trễ 5 clk. |
-| 7 | `conv_systolic` | `cnn_systolic.v` | Lõi tích chập **Systolic Array**: 9 PE trên 9 DSP48E1 nối chuỗi cascade, mọi PE đều bận mỗi chu kỳ với một cửa sổ khác nhau. Cổng giống `conv_adder_tree`. Độ trễ 13 clk. |
+| 6 | `conv3x3_adder_tree` | `conv3x3_adder_tree.v` | Lõi tích chập **Adder Tree**: 9 bộ nhân DSP48E1 trên cùng một cửa sổ, các tích + bias được cộng trong một cây cộng tổ hợp, rồi dịch và kẹp. Độ trễ 5 clk. |
+| 7 | `conv3x3_systolic` | `conv3x3_systolic.v` | Lõi tích chập **Systolic Array**: 9 PE trên 9 DSP48E1 nối chuỗi cascade, mọi PE đều bận mỗi chu kỳ với một cửa sổ khác nhau. Cổng giống `conv3x3_adder_tree`. Độ trễ 13 clk. |
 | 8 | `systolic_pe` | `systolic_pe.v` | Một phần tử xử lý = một DSP48E1: `psum_out = psum_in + pixel x weight` (AREG/BREG, MREG, PREG). |
 | 9 | `shift_delay` | `shift_delay.v` | Dây trễ DEPTH chu kỳ tổng quát (không reset, map vào SRL16). Căn điểm ảnh, hệ số, bias và shift theo chuỗi PE. |
 | 10 | `conv3x3_axis_top` | `RTL/axi_wrapper/conv3x3_axis_top.v` | Wrapper AXI4-Stream vào/ra + AXI4-Lite của lõi tích chập; là IP đặt cạnh AXI DMA trong block design Zynq. |
@@ -160,6 +163,7 @@ FPGA_RealTime_Conv3x3_Processor/
 | 13 | `tb_top_module` | `tb/testbench_top.v` | Testbench top-level tự kiểm tra: đưa vào các khung có chu kỳ rảnh ngẫu nhiên, so từng điểm ảnh với golden model. |
 | 14 | `tb_conv_core` | `tb/tb_conv_core.v` | Testbench lõi tự kiểm tra: hai lõi so với mô hình tham chiếu, 46.099 cửa sổ, 36 kernel, có kiểm tra độ trễ. |
 | 15 | `tb_conv3x3_axis_top` | `tb/axi_wrapper/tb_conv3x3_axis_top.v` | Testbench wrapper tự kiểm tra: cấu hình qua AXI-Lite, các khung AXI-Stream có dừng (stall) ngẫu nhiên. |
+| 16 | `ili9488_spi_ctrl` | `RTL/lcd/ili9488_spi_ctrl.v` | Bộ điều khiển SPI 4 dây cho LCD ILI9488 3.5" trên EBAZ4205: FIFO lệnh qua AXI4-Lite + điểm ảnh AXI4-Stream từ một AXI DMA thứ hai (điểm ảnh xám 8 bit gửi thành 3 byte). Xem [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md). |
 
 ---
 
@@ -299,9 +303,9 @@ Ví dụ kernel (tất cả đã kiểm chứng bit-exact trong `tb_conv_core.v`
 | Laplacian 8 (dời về xám giữa) | -1 -1 -1 -1 8 -1 -1 -1 -1 | 2 | 512 |
 | Emboss (chạm nổi) | -2 -1 0 -1 1 1 0 1 2 | 0 | 128 |
 
-#### 6.6.1 Adder Tree: `cnn_adder_tree.v`
+#### 6.6.1 Adder Tree: `conv3x3_adder_tree.v`
 
-![conv_adder_tree structure](image/adder_tree_block_diagram.png)
+![conv3x3_adder_tree structure](image/adder_tree_block_diagram.png)
 
 | # | Cổng | Loại | Độ rộng | Mô tả |
 | --- | --- | --- | --- | --- |
@@ -323,7 +327,7 @@ Ví dụ kernel (tất cả đã kiểm chứng bit-exact trong `tb_conv_core.v`
 
 **Cách hoạt động:** mảng systolic 1 chiều kiểu weight-stationary (trọng số đứng yên). PE thứ k giữ hệ số w_k và nhận điểm ảnh p_k đã bị làm lệch k-1 chu kỳ (`shift_delay`), nên nó cộng tích của mình vào tổng riêng phần mà PE k-1 đã tính cho cùng cửa sổ đó một chu kỳ trước. Tổng riêng phần đi từ PE1 -> PE9 trên đường cascade của DSP48E1 (PCOUT -> PCIN); bias đi vào PE1 làm tổng riêng phần ban đầu. Mỗi chu kỳ cả 9 DSP đều làm việc, mỗi DSP trên một cửa sổ khác nhau, nên thông lượng là 1 điểm ảnh/clk mà đường găng mỗi tầng chỉ có một bộ cộng. Độ trễ 13 clk = 8 (skew) + 3 (pipeline DSP) + 2 (shift, kẹp).
 
-##### 6.6.2.1 `cnn_systolic.v`
+##### 6.6.2.1 `conv3x3_systolic.v`
 
 Bảng cổng giống mục 6.6.1 (cổng 1 đến 9); `data_valid_out` là `data_valid_in` trễ **13** clk.
 
@@ -436,7 +440,7 @@ Cố ý không có reset: dây trễ được map vào LUT SRL16; chuỗi valid 
 - **Điều khiển khung:** `frame_ctrl.v` theo dõi hàng/cột của từng điểm ảnh, đánh dấu biên ảnh và drain hàng cuối ở cuối mỗi khung.
 - **Đệm dữ liệu:** `line_buffer.v` lưu 2 dòng trước trong một RAM hai cổng.
 - **Tạo cửa sổ 3x3:** `window_3x3.v` ghép dữ liệu line buffer với điểm ảnh hiện tại để lấy cửa sổ 3x3 (`p11` đến `p33`) và đệm biên (zero hoặc replicate).
-- **Tính tích chập:** cửa sổ 3x3 được gửi vào lõi tích chập (`cnn_adder_tree.v` hoặc `cnn_systolic.v`, tuỳ kiến trúc được gắn trong `top_module.v`), lõi áp kernel lúc chạy (`kernel_regs`) và tính `clip((sum + bias) >>> shift)`.
+- **Tính tích chập:** cửa sổ 3x3 được gửi vào lõi tích chập (`conv3x3_adder_tree.v` hoặc `conv3x3_systolic.v`, tuỳ kiến trúc được gắn trong `top_module.v`), lõi áp kernel lúc chạy (`kernel_regs`) và tính `clip((sum + bias) >>> shift)`.
 
 ### 3. Tầng ngõ ra
 
@@ -460,7 +464,7 @@ python scripts/run_sim.py --sim iverilog                               # dùng I
 
 # hoặc chạy tay bằng xsim, từ thư mục gốc repo (adder tree, 64x64)
 python golden_model/golden_model.py gen --input-hex results/64x64/adder_tree/input_data_64.hex --width 64 --height 64 --out tb/vectors/64x64
-xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
+xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/conv3x3_adder_tree.v RTL/adder_tree/top_module.v
 xelab tb_top_module -s sim                 # kích thước khác: thêm -generic_top IMG_W=128 -generic_top IMG_H=128
 xsim sim -R                                # vector lấy từ tb/vectors/<IMG_W>x<IMG_H> (hoặc -testplusarg DATA_DIR=...)
 python golden_model/compare_my_image.py --size 64x64 --arch "Adder Tree"
@@ -493,7 +497,7 @@ Các lõi cũng được test riêng với kernel bất kỳ (`tb/tb_conv_core.v
 `run_sim.py` chạy test này đầu tiên. Chạy tay bằng xsim:
 
 ```powershell
-xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v RTL/adder_tree/cnn_adder_tree.v
+xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/conv3x3_systolic.v RTL/adder_tree/conv3x3_adder_tree.v
 xelab tb_conv_core -s sim
 xsim sim -R         # in bảng kết quả theo từng kernel và TEST PASSED
 ```
@@ -514,7 +518,7 @@ trong đó **WNS (Worst Negative Slack)** đọc trực tiếp từ Design Timin
 
 > Bảng 8.2 và 8.3 được đo trên RTL cũ (kernel viết cứng, line buffer bằng thanh ghi dịch). Với hệ số hằng, Vivado gộp mọi phép nhân thành bộ cộng LUT, nên cả hai lõi chỉ dùng **1 DSP** (phép `x114` của blur). Chúng sẽ được thay bằng kết quả ở mục 8.4.
 
-### 8.2 Adder Tree (`cnn_adder_tree.v`, RTL cũ)
+### 8.2 Adder Tree (`conv3x3_adder_tree.v`, RTL cũ)
 
 | Kích thước ảnh | LUT | FF | DSP | WNS (ns) | Fmax (MHz) |
 |---|---|---|---|---|---|
@@ -524,7 +528,7 @@ trong đó **WNS (Worst Negative Slack)** đọc trực tiếp từ Design Timin
 
 Độ trễ pipeline: **3 chu kỳ clock** (cố định, không phụ thuộc kích thước ảnh)
 
-### 8.3 Systolic Array (`cnn_systolic.v`, RTL cũ)
+### 8.3 Systolic Array (`conv3x3_systolic.v`, RTL cũ)
 
 | Kích thước ảnh | LUT | FF | DSP | WNS (ns) | Fmax (MHz) |
 |---|---|---|---|---|---|
@@ -538,16 +542,16 @@ trong đó **WNS (Worst Negative Slack)** đọc trực tiếp từ Design Timin
 
 | Lõi | DSP48E1 | Độ trễ lõi | Nguồn |
 | --- | --- | --- | --- |
-| `conv_adder_tree` | 9 | 5 clk | Yosys `synth_xilinx -family xc7 -flatten` |
-| `conv_systolic` | 9 | 13 clk | Yosys `synth_xilinx -family xc7 -flatten` |
+| `conv3x3_adder_tree` | 9 | 5 clk | Yosys `synth_xilinx -family xc7 -flatten` |
+| `conv3x3_systolic` | 9 | 13 clk | Yosys `synth_xilinx -family xc7 -flatten` |
 
 **Vivado 2020.2, xc7z010clg400-1, synthesis out-of-context, clock 5,5 ns (182 MHz):**
 
 | Thiết kế | DSP48E1 | LUT | FF | BRAM | WNS (setup) | WHS (hold) | Fmax ước tính |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `top_module` (systolic, MAX_WIDTH 256) | 9 | 301 | 504 | 1 x RAMB18 | +0.483 ns | +0.083 ns | ~199 MHz |
-| `conv_systolic` (chỉ lõi, `synth_cores.tcl`) | 9 | 133 | 321 | - | +2.481 ns | - | ~330 MHz |
-| `conv_adder_tree` (chỉ lõi, `synth_cores.tcl`) | 9 | 161 | 97 | - | -0.854 ns | - | ~157 MHz |
+| `conv3x3_systolic` (chỉ lõi, `synth_cores.tcl`) | 9 | 133 | 321 | - | +2.481 ns | - | ~330 MHz |
+| `conv3x3_adder_tree` (chỉ lõi, `synth_cores.tcl`) | 9 | 161 | 97 | - | -0.854 ns | - | ~157 MHz |
 
 Ước tính sau synthesis (trước place & route), 0 cảnh báo. Adder tree bị giới hạn bởi bộ cộng 10 ngõ vào chạy trong một chu kỳ (ngõ ra DSP -> chuỗi carry -> thanh ghi `sum`); systolic array mỗi tầng chỉ có một bộ cộng sau (post-adder) của DSP. Cả hai đều cao hơn nhiều so với clock fabric 100 MHz dùng trên EBAZ4205. Mô phỏng hành vi bằng xsim trên cùng project: 64x64, 4/4 cấu hình bit-exact.
 
@@ -621,5 +625,7 @@ python sw/host/conv_client.py --list-kernels
 ```
 
 Không có board thì chạy `python sw/host/board_emulator.py` và dùng `--ip 127.0.0.1` để thử công cụ phía PC với cùng giao thức.
+
+**Xuất ra LCD (tuỳ chọn):** một LCD SPI ILI9488 3.5" có cảm ứng cắm vào header DATA1 hiển thị từng khung và kết quả; các nút cảm ứng đổi kernel ngay trên board. Sơ đồ nối dây, bản đồ thanh ghi và các bước build: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md).
 
 **Kết quả trên EBAZ4205** (sẽ điền sau lần chạy board đầu tiên): LUT / FF / DSP / BRAM, WNS ở 100 MHz, số điểm ảnh/clk đo từ thanh ghi CYCLES.

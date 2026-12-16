@@ -3,8 +3,8 @@
 // tb_conv_core - self-checking testbench for the runtime-configurable kernel.
 //
 // DUTs (driven with the same window stream, in parallel):
-//   kernel_regs -> conv_systolic   (9 PE / 9 DSP systolic array)
-//              \-> conv_adder_tree (9 DSP + adder tree)
+//   kernel_regs -> conv3x3_systolic   (9 PE / 9 DSP systolic array)
+//              \-> conv3x3_adder_tree (9 DSP + adder tree)
 //
 // What is checked, for every output pixel of both cores:
 //   * value is bit-exact vs. the reference
@@ -26,7 +26,7 @@
 //
 // Run: python scripts/run_sim.py   (runs this test first, Vivado xsim)
 // By hand with xsim, from the repository root:
-//   xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v RTL/adder_tree/cnn_adder_tree.v
+//   xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/conv3x3_systolic.v RTL/adder_tree/conv3x3_adder_tree.v
 //   xelab tb_conv_core -s sim
 //   xsim sim -R
 // (exclude top_module.v files: they are not needed here)
@@ -68,7 +68,7 @@ module tb_conv_core;
         .i_kernel(stg_kernel), .i_shift(stg_shift), .i_bias(stg_bias),
         .o_kernel(act_kernel), .o_shift(act_shift), .o_bias(act_bias));
 
-    conv_systolic u_sys (
+    conv3x3_systolic u_sys (
         .i_clk(i_clk), .i_reset(i_reset), .data_valid_in(data_valid_in),
         .i_kernel(act_kernel), .i_shift(act_shift), .i_bias(act_bias),
         .p11(p[1]), .p12(p[2]), .p13(p[3]),
@@ -76,7 +76,7 @@ module tb_conv_core;
         .p31(p[7]), .p32(p[8]), .p33(p[9]),
         .o_pixel(sys_pixel), .data_valid_out(sys_valid));
 
-    conv_adder_tree u_tree (
+    conv3x3_adder_tree u_tree (
         .i_clk(i_clk), .i_reset(i_reset), .data_valid_in(data_valid_in),
         .i_kernel(act_kernel), .i_shift(act_shift), .i_bias(act_bias),
         .p11(p[1]), .p12(p[2]), .p13(p[3]),

@@ -1,6 +1,6 @@
 // ============================================================================
 // systolic_pe - one Processing Element of the 1-D weight-stationary systolic
-// array used by conv_systolic. Each PE is one multiply-accumulate that maps
+// array used by conv3x3_systolic. Each PE is one multiply-accumulate that maps
 // onto exactly one DSP48E1 slice:
 //
 //     o_partial_sum = i_partial_sum_in + i_pixel * i_weight

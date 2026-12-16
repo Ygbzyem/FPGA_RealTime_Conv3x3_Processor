@@ -3,6 +3,7 @@
 # ----------------------------------------------------------------------------
 # Creates the Vivado project for the EBAZ4205 board, builds the block design
 #   Zynq PS7 + AXI DMA (MM2S/S2MM, simple mode) + conv3x3_axis_top
+#   + ILI9488 3.5" LCD: AXI DMA (MM2S only) + ili9488_spi_ctrl, touch on PS SPI1
 # runs synthesis / implementation / bitstream and exports the XSA for Vitis.
 #
 # Usage (from the repository root, Vivado 2021.2 or newer):
@@ -21,8 +22,12 @@
 #
 # Address map (M_AXI_GP0):
 #   0x4040_0000  axi_dma_0   (AXI DMA register space, 64 KB)
+#   0x4041_0000  axi_dma_lcd (AXI DMA for the LCD pixel stream, 64 KB)
 #   0x43C0_0000  conv3x3_0   (conv3x3 AXI-Lite register file, 64 KB)
-# Interrupts (IRQ_F2P): [0] DMA MM2S = ID 61, [1] DMA S2MM = ID 62, [2] conv3x3 done = ID 63
+#   0x43C1_0000  lcd_0       (ili9488_spi_ctrl AXI-Lite register file, 64 KB)
+# Interrupts (IRQ_F2P): [0] DMA MM2S = ID 61, [1] DMA S2MM = ID 62, [2] conv3x3 done = ID 63,
+#                       [3] LCD DMA MM2S = ID 64
+# LCD pins (header DATA1) and touch SPI (PS SPI1 over EMIO): see constraint/ebaz4205.xdc
 # ============================================================================
 
 set script_dir [file dirname [file normalize [info script]]]
@@ -51,7 +56,8 @@ set_property target_language Verilog [current_project]
 set rtl_files [concat \
     [glob -nocomplain $repo_dir/RTL/common/*.v] \
     [glob -nocomplain $repo_dir/RTL/$core_arch/*.v] \
-    [glob -nocomplain $repo_dir/RTL/axi_wrapper/*.v] ]
+    [glob -nocomplain $repo_dir/RTL/axi_wrapper/*.v] \
+    [glob -nocomplain $repo_dir/RTL/lcd/*.v] ]
 add_files -norecurse -fileset sources_1 $rtl_files
 add_files -norecurse -fileset constrs_1 $repo_dir/constraint/ebaz4205.xdc
 update_compile_order -fileset sources_1
@@ -87,6 +93,8 @@ set_property -dict [list \
     CONFIG.PCW_S_AXI_HP0_DATA_WIDTH {64} \
     CONFIG.PCW_USE_FABRIC_INTERRUPT {1} \
     CONFIG.PCW_IRQ_F2P_INTR {1} \
+    CONFIG.PCW_SPI1_PERIPHERAL_ENABLE {1} \
+    CONFIG.PCW_SPI1_SPI1_IO {EMIO} \
 ] $ps7
 
 apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 \
@@ -148,6 +156,43 @@ set conv [create_bd_cell -type module -reference conv3x3_axis_top conv3x3_0]
 connect_bd_intf_net [get_bd_intf_pins axi_dma_0/M_AXIS_MM2S] [get_bd_intf_pins conv3x3_0/s_axis]
 connect_bd_intf_net [get_bd_intf_pins conv3x3_0/m_axis]      [get_bd_intf_pins axi_dma_0/S_AXIS_S2MM]
 
+# --- ILI9488 LCD: second AXI DMA (MM2S only) + SPI controller ----------------
+set dma_lcd [create_bd_cell -type ip -vlnv [vlnv_of axi_dma] axi_dma_lcd]
+set_property -dict [list \
+    CONFIG.c_include_sg {0} \
+    CONFIG.c_sg_length_width {23} \
+    CONFIG.c_include_s2mm {0} \
+    CONFIG.c_m_axi_mm2s_data_width {32} \
+    CONFIG.c_m_axis_mm2s_tdata_width {8} \
+    CONFIG.c_mm2s_burst_size {16} \
+] $dma_lcd
+
+set lcd [create_bd_cell -type module -reference ili9488_spi_ctrl lcd_0]
+connect_bd_intf_net [get_bd_intf_pins axi_dma_lcd/M_AXIS_MM2S] [get_bd_intf_pins lcd_0/s_axis]
+
+foreach {port pin} {lcd_sck o_lcd_sck lcd_mosi o_lcd_mosi lcd_dc o_lcd_dc \
+                    lcd_cs_n o_lcd_cs_n lcd_rst_n o_lcd_rst_n lcd_bl o_lcd_bl} {
+    create_bd_port -dir O $port
+    connect_bd_net [get_bd_ports $port] [get_bd_pins lcd_0/$pin]
+}
+create_bd_port -dir I touch_irq_n
+connect_bd_net [get_bd_ports touch_irq_n] [get_bd_pins lcd_0/i_touch_irq_n]
+
+# --- XPT2046 touch controller on PS SPI1 (EMIO) --------------------------------
+foreach {port pin dir} {touch_sclk SPI1_SCLK_O O touch_mosi SPI1_MOSI_O O \
+                        touch_cs_n SPI1_SS_O O touch_miso SPI1_MISO_I I} {
+    create_bd_port -dir $dir $port
+    connect_bd_net [get_bd_ports $port] [get_bd_pins ps7/$pin]
+}
+# master mode: SS_I must be high (low = "another master", the controller
+# stops with a mode fault); SCLK_I / MOSI_I are only used in slave mode
+set spi_one [create_bd_cell -type ip -vlnv [vlnv_of xlconstant] spi1_ss_in_high]
+set_property -dict [list CONFIG.CONST_WIDTH {1} CONFIG.CONST_VAL {1}] $spi_one
+connect_bd_net [get_bd_pins spi1_ss_in_high/dout] [get_bd_pins ps7/SPI1_SS_I]
+set spi_zero [create_bd_cell -type ip -vlnv [vlnv_of xlconstant] spi1_in_low]
+set_property -dict [list CONFIG.CONST_WIDTH {1} CONFIG.CONST_VAL {0}] $spi_zero
+connect_bd_net [get_bd_pins spi1_in_low/dout] [get_bd_pins ps7/SPI1_SCLK_I] [get_bd_pins ps7/SPI1_MOSI_I]
+
 # --- AXI connections (clock/reset added by the automation) --------------------
 apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Clk_master {/ps7/FCLK_CLK0 (100 MHz)} Clk_slave {Auto} Clk_xbar {Auto} \
@@ -169,29 +214,54 @@ apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
     Master {/axi_dma_0/M_AXI_S2MM} Slave {/ps7/S_AXI_HP0} \
     ddr_seg {Auto} intc_ip {Auto} master_apm {0}} \
     [get_bd_intf_pins axi_dma_0/M_AXI_S2MM]
+apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
+    Clk_master {/ps7/FCLK_CLK0 (100 MHz)} Clk_slave {Auto} Clk_xbar {Auto} \
+    Master {/ps7/M_AXI_GP0} Slave {/axi_dma_lcd/S_AXI_LITE} \
+    ddr_seg {Auto} intc_ip {Auto} master_apm {0}} \
+    [get_bd_intf_pins axi_dma_lcd/S_AXI_LITE]
+apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
+    Clk_master {/ps7/FCLK_CLK0 (100 MHz)} Clk_slave {Auto} Clk_xbar {Auto} \
+    Master {/ps7/M_AXI_GP0} Slave {/lcd_0/s_axi} \
+    ddr_seg {Auto} intc_ip {Auto} master_apm {0}} \
+    [get_bd_intf_pins lcd_0/s_axi]
+apply_bd_automation -rule xilinx.com:bd_rule:axi4 -config { \
+    Clk_master {/ps7/FCLK_CLK0 (100 MHz)} Clk_slave {Auto} Clk_xbar {Auto} \
+    Master {/axi_dma_lcd/M_AXI_MM2S} Slave {/ps7/S_AXI_HP0} \
+    ddr_seg {Auto} intc_ip {Auto} master_apm {0}} \
+    [get_bd_intf_pins axi_dma_lcd/M_AXI_MM2S]
 
 # make sure every clock / reset of the datapath is on FCLK0 domain
-foreach pin {conv3x3_0/aclk axi_dma_0/m_axi_mm2s_aclk axi_dma_0/m_axi_s2mm_aclk axi_dma_0/s_axi_lite_aclk} {
+foreach pin {conv3x3_0/aclk axi_dma_0/m_axi_mm2s_aclk axi_dma_0/m_axi_s2mm_aclk axi_dma_0/s_axi_lite_aclk \
+             lcd_0/aclk axi_dma_lcd/m_axi_mm2s_aclk axi_dma_lcd/s_axi_lite_aclk} {
     if {[llength [get_bd_nets -quiet -of_objects [get_bd_pins $pin]]] == 0} {
         connect_bd_net [get_bd_pins ps7/FCLK_CLK0] [get_bd_pins $pin]
     }
 }
 set rst_cell [lindex [get_bd_cells -filter {VLNV =~ "*proc_sys_reset*"}] 0]
-if {[llength [get_bd_nets -quiet -of_objects [get_bd_pins conv3x3_0/aresetn]]] == 0} {
-    connect_bd_net [get_bd_pins $rst_cell/peripheral_aresetn] [get_bd_pins conv3x3_0/aresetn]
+foreach pin {conv3x3_0/aresetn lcd_0/aresetn} {
+    if {[llength [get_bd_nets -quiet -of_objects [get_bd_pins $pin]]] == 0} {
+        connect_bd_net [get_bd_pins $rst_cell/peripheral_aresetn] [get_bd_pins $pin]
+    }
 }
 
 # --- Interrupts ---------------------------------------------------------------
 set irq_cat [create_bd_cell -type ip -vlnv [vlnv_of xlconcat] irq_concat]
-set_property -dict [list CONFIG.NUM_PORTS {3}] $irq_cat
+set_property -dict [list CONFIG.NUM_PORTS {4}] $irq_cat
 connect_bd_net [get_bd_pins axi_dma_0/mm2s_introut] [get_bd_pins irq_concat/In0]
 connect_bd_net [get_bd_pins axi_dma_0/s2mm_introut] [get_bd_pins irq_concat/In1]
 connect_bd_net [get_bd_pins conv3x3_0/o_irq]        [get_bd_pins irq_concat/In2]
+connect_bd_net [get_bd_pins axi_dma_lcd/mm2s_introut] [get_bd_pins irq_concat/In3]
 connect_bd_net [get_bd_pins irq_concat/dout]        [get_bd_pins ps7/IRQ_F2P]
 
 # --- Address map ----------------------------------------------------------------
 assign_bd_address
 set dma_seg  [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps7/Data] -filter {NAME =~ "*axi_dma_0*"}]
+set dlcd_seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps7/Data] -filter {NAME =~ "*axi_dma_lcd*"}]
+set_property offset 0x40410000 $dlcd_seg
+set_property range  64K        $dlcd_seg
+set lcd_seg  [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps7/Data] -filter {NAME =~ "*lcd_0*"}]
+set_property offset 0x43C10000 $lcd_seg
+set_property range  64K        $lcd_seg
 set_property offset 0x40400000 $dma_seg
 set_property range  64K        $dma_seg
 set conv_seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces ps7/Data] -filter {NAME =~ "*conv3x3_0*"}]

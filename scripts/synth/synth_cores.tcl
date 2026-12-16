@@ -18,8 +18,8 @@ file mkdir $out
 set summary {}
 
 foreach {top files} {
-    conv_systolic   {RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v}
-    conv_adder_tree {RTL/adder_tree/cnn_adder_tree.v}
+    conv3x3_systolic   {RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/conv3x3_systolic.v}
+    conv3x3_adder_tree {RTL/adder_tree/conv3x3_adder_tree.v}
 } {
     create_project -in_memory -part $part
     read_verilog $files

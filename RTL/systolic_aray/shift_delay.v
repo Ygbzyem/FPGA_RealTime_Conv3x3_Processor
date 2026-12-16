@@ -1,6 +1,6 @@
 // ============================================================================
 // shift_delay - delays i_data by DEPTH clock cycles (DEPTH = 0 is a wire).
-// Used by conv_systolic to skew each pixel / coefficient so it reaches its PE
+// Used by conv3x3_systolic to skew each pixel / coefficient so it reaches its PE
 // at the same cycle as the partial sum coming from the previous PE.
 //
 // The data path has no reset on purpose: a reset-less shift register maps

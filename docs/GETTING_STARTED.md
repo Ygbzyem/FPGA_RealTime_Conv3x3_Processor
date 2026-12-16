@@ -147,8 +147,8 @@ for the EBAZ4205 part `xc7z010clg400-1` at 5.5 ns. Other part / period:
 Expected summary at the end of the log (also in `build/synth/summary.txt`):
 
 ```
-== conv_systolic    DSP48E1 =  9  LUT =  133  FF =  321  WNS = 2.481 ns @ 5.5 ns (MET)
-== conv_adder_tree  DSP48E1 =  9  LUT =  161  FF =   97  WNS = -0.854 ns @ 5.5 ns (VIOLATED)
+== conv3x3_systolic    DSP48E1 =  9  LUT =  133  FF =  321  WNS = 2.481 ns @ 5.5 ns (MET)
+== conv3x3_adder_tree  DSP48E1 =  9  LUT =  161  FF =   97  WNS = -0.854 ns @ 5.5 ns (VIOLATED)
 ```
 
 Both cores must use **9 DSP48E1**. The adder tree does not reach 182 MHz

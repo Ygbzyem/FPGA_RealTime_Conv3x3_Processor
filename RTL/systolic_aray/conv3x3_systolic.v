@@ -1,5 +1,5 @@
 // ============================================================================
-// conv_systolic - 3x3 convolution core, 1-D weight-stationary systolic array.
+// conv3x3_systolic - 3x3 convolution core, 1-D weight-stationary systolic array.
 //
 //   o_pixel = clip_[0,255]( (sum_{k=1..9} w_k * p_k + bias) >>> shift )
 //
@@ -24,7 +24,7 @@
 //          (data_valid_out, o_pixel). Fixed, independent of image size.
 //          = 8 (skew of PE9) + 3 (PE pipeline) + 2 (shift, clip)
 // ============================================================================
-module conv_systolic #(
+module conv3x3_systolic #(
     parameter ACC_WIDTH = 20    // |sum| <= 9*255*128 + 2^15 < 2^19
 )(
     input               i_clk,

@@ -27,12 +27,21 @@
  *     uint32   cycles     PL clock cycles (sum over channels, 100 MHz)
  *     uint32   length     number of payload bytes that follow
  *   followed by the output pixels (same layout as the input)
+ *
+ * LCD (optional, 3.5" ILI9488 on header DATA1): every gray frame and its
+ * result are kept and shown on the screen; the touch buttons pick another
+ * kernel / border mode and re-run the accelerator on the last frame, or
+ * switch between the input and the result. If no LCD is found the server
+ * works exactly as before.
  */
 #include <string.h>
 #include "lwip/err.h"
 #include "lwip/tcp.h"
 #include "xil_printf.h"
 #include "conv3x3_hw.h"
+#include "lcd_ili9488.h"
+#include "ui.h"
+#include "xtime_l.h"
 
 #define CONV_PORT      7000
 #define REQ_HDR_LEN    32
@@ -47,6 +56,70 @@
 
 static uint8_t * const in_buf  = (uint8_t *)IN_BUF_ADDR;
 static uint8_t * const out_buf = (uint8_t *)OUT_BUF_ADDR;
+
+/* last gray frame kept for the LCD (touch re-runs the core on it) */
+#define LAST_IN_ADDR   0x0C000000u
+#define LAST_OUT_ADDR  0x0D000000u
+#define LAST_MAX       0x01000000u     /* 16 MB, enough for 2048 x 4095 */
+static uint8_t * const last_in  = (uint8_t *)LAST_IN_ADDR;
+static uint8_t * const last_out = (uint8_t *)LAST_OUT_ADDR;
+static conv3x3_cfg_t last_cfg;
+static int      have_last;
+static int      lcd_ok;
+static XTime    t_prev_frame, t_prev_status;
+static uint32_t fps_x10;
+
+static void show_last(void)
+{
+    ui_show_frame(ui_show_input() ? last_in : last_out, last_cfg.width, last_cfg.height);
+}
+
+/* frame rate from the time between two shown frames, status twice a second */
+static void frame_shown(uint32_t cycles)
+{
+    XTime now;
+    XTime_GetTime(&now);
+    if (t_prev_frame && now > t_prev_frame)
+        fps_x10 = (uint32_t)(10ull * COUNTS_PER_SECOND / (now - t_prev_frame));
+    t_prev_frame = now;
+    if (now - t_prev_status > COUNTS_PER_SECOND / 2) {
+        ui_set_status(cycles, fps_x10);
+        t_prev_status = now;
+    }
+}
+
+static void lcd_new_frame(const conv3x3_cfg_t *cfg, uint32_t cycles)
+{
+    uint32_t n = (uint32_t)cfg->width * cfg->height;
+    if (!lcd_ok || n > LAST_MAX)
+        return;
+    memcpy(last_in, in_buf, n);        /* channel 0 (gray, or R of RGB) */
+    memcpy(last_out, out_buf, n);
+    last_cfg = *cfg;
+    have_last = 1;
+    ui_sync_cfg(cfg);
+    show_last();
+    frame_shown(cycles);
+}
+
+/* touch: another kernel / border on the last frame, or input <-> result */
+static void lcd_poll(void)
+{
+    ui_event_t ev = ui_poll();
+    if (ev == UI_EV_NONE || !have_last)
+        return;
+    uint32_t cyc = 0;
+    if (ev == UI_EV_KERNEL || ev == UI_EV_BORDER) {
+        ui_apply_kernel(&last_cfg);
+        if (conv3x3_run(&last_cfg, last_in, last_out, &cyc) != 0)
+            return;
+        xil_printf("lcd: kernel %d, border %d -> %d cycles\r\n",
+                   ui_selected(), last_cfg.replicate, cyc);
+    }
+    show_last();
+    if (cyc)
+        ui_set_status(cyc, fps_x10);
+}
 
 typedef enum { ST_HEADER, ST_PIXELS, ST_SENDING } conn_state_t;
 
@@ -134,6 +207,9 @@ static void process_and_reply(struct tcp_pcb *pcb, conn_t *c, int status)
                c->cfg.width, c->cfg.height, c->channels, c->cfg.shift,
                c->cfg.bias, status, cycles_total);
 
+    if (status == 0)
+        lcd_new_frame(&c->cfg, cycles_total);
+
     memcpy(c->rsp, "C3R1", 4);
     put_u32(c->rsp + 4, (uint32_t)status);
     put_u32(c->rsp + 8, cycles_total);
@@ -215,6 +291,9 @@ int start_application(void)
 {
     if (conv3x3_init() != 0)
         return -1;
+    lcd_ok = (lcd_init() == 0) && (ui_init() == 0);
+    if (!lcd_ok)
+        xil_printf("lcd: not found, running without the screen\r\n");
     struct tcp_pcb *pcb = tcp_new_ip_type(IPADDR_TYPE_ANY);
     if (!pcb || tcp_bind(pcb, IP_ANY_TYPE, CONV_PORT) != ERR_OK) {
         xil_printf("conv3x3: cannot bind port %d\r\n", CONV_PORT);
@@ -228,5 +307,7 @@ int start_application(void)
 
 int transfer_data(void)
 {
-    return 0;                           /* everything happens in callbacks */
+    if (lcd_ok)
+        lcd_poll();                     /* touch buttons; network is in callbacks */
+    return 0;
 }
