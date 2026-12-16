@@ -63,7 +63,17 @@ create_bd_design $bd_name
 
 proc vlnv_of {name} {
     # newest installed version of a Xilinx IP, e.g. vlnv_of axi_dma
-    return [lindex [lsort [get_ipdefs -all -filter "NAME == $name && VENDOR == xilinx.com"]] end]
+    # -> xilinx.com:ip:axi_dma:7.1. The ipdef NAME property is the full VLNV,
+    # so match the VLNV pattern instead of filtering on NAME.
+    set defs [get_ipdefs -all -quiet "xilinx.com:ip:${name}:*"]
+    if {[llength $defs] == 0} {
+        update_ip_catalog
+        set defs [get_ipdefs -all -quiet "xilinx.com:ip:${name}:*"]
+    }
+    if {[llength $defs] == 0} {
+        error "IP xilinx.com:ip:${name} not found in the Vivado IP catalog"
+    }
+    return [lindex [lsort -dictionary $defs] end]
 }
 
 # --- Zynq PS7 -----------------------------------------------------------------
@@ -83,8 +93,10 @@ apply_bd_automation -rule xilinx.com:bd_rule:processing_system7 \
     -config {make_external "FIXED_IO, DDR" apply_board_preset "0" Master "Disable" Slave "Disable"} $ps7
 
 # --- Ethernet PHY (MII over EMIO) and LEDs ----------------------------------------
-make_bd_intf_pins_external [get_bd_intf_pins ps7/MDIO_ETHERNET_0]
-set_property name MDIO_ETHERNET_0_0 [get_bd_intf_ports MDIO_ETHERNET_0_0]
+# explicit port name (make_bd_intf_pins_external picks _0 or _1 depending on
+# the Vivado version, and constraint/ebaz4205.xdc expects MDIO_ETHERNET_0_0)
+create_bd_intf_port -mode Master -vlnv xilinx.com:interface:mdio_rtl:1.0 MDIO_ETHERNET_0_0
+connect_bd_intf_net [get_bd_intf_pins ps7/MDIO_ETHERNET_0] [get_bd_intf_ports MDIO_ETHERNET_0_0]
 
 create_bd_port -dir I -type clk -freq_hz 25000000 ENET0_GMII_RX_CLK_0
 create_bd_port -dir I -type clk -freq_hz 25000000 ENET0_GMII_TX_CLK_0
