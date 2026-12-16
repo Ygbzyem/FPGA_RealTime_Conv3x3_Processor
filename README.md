@@ -17,8 +17,8 @@
 
 This project implements a real-time image processor on an FPGA using a 3x3 Convolution algorithm to perform common image filters such as Blur and Sharpening. The convolution core — the part of the system responsible for accumulating the 9 multiply results of the 3x3 window — is implemented in **two alternative hardware architectures**:
 
-1. **Adder Tree** (`cnn_adder_tree.v`): 9 multipliers (9 DSP48E1) work on the same window, and the 9 products are summed combinationally in a single clock cycle using a tree of adders.
-2. **Systolic Array** (`cnn_systolic.v` + `systolic_pe.v` + `shift_delay.v`): the same 9-term accumulation is broken into a chain of 9 Processing Elements (PE), one DSP48E1 each, connected through the DSP cascade. Every PE performs one multiply and one add per clock cycle, all 9 PEs working in parallel on 9 different windows.
+1. **Adder Tree** (`conv3x3_adder_tree.v`): 9 multipliers (9 DSP48E1) work on the same window, and the 9 products are summed combinationally in a single clock cycle using a tree of adders.
+2. **Systolic Array** (`conv3x3_systolic.v` + `systolic_pe.v` + `shift_delay.v`): the same 9-term accumulation is broken into a chain of 9 Processing Elements (PE), one DSP48E1 each, connected through the DSP cascade. Every PE performs one multiply and one add per clock cycle, all 9 PEs working in parallel on 9 different windows.
 
 The 3x3 kernel is **not hardcoded**: the 9 signed coefficients, a normalisation shift and a bias are runtime inputs, so any filter (sharpen, blur, Gaussian, Sobel, Laplacian, emboss, ...) is loaded without re-synthesis. The design targets a Zynq-7010 board (EBAZ4205) through an AXI4-Stream / AXI4-Lite wrapper (Section 12).
 
@@ -77,7 +77,7 @@ The system processes a grayscale image through a real-time streaming pipeline:
 
 **Quick start:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) (clone, run every simulation, your own image, synthesis, step by step).
 
-More reading: [docs/MODULES.md](docs/MODULES.md) (how each module works inside) and [docs/README_vi.md](docs/README_vi.md) (short Vietnamese overview). Full Vietnamese README: [README.vi.md](README.vi.md).
+More reading: [docs/MODULES.md](docs/MODULES.md) (how each module works inside) and [docs/README_vi.md](docs/README_vi.md) (short Vietnamese overview). LCD output on the board: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md). Full Vietnamese README: [README.vi.md](README.vi.md).
 
 ---
 
@@ -92,17 +92,19 @@ FPGA_RealTime_Conv3x3_Processor/
 │   │   ├── window_3x3.v                        # 3x3 sliding window + zero/replicate border padding
 │   │   └── kernel_regs.v                       # Shadow registers: 9 coefficients, shift, bias (load at frame start)
 │   ├── adder_tree/                       # Adder Tree Architecture
-│   │   ├── cnn_adder_tree.v                    # conv_adder_tree: 9 DSP multipliers + 1-cycle adder tree
-│   │   └── top_module.v                        # Top-level with conv_adder_tree
+│   │   ├── conv3x3_adder_tree.v                # conv3x3_adder_tree: 9 DSP multipliers + 1-cycle adder tree
+│   │   └── top_module.v                        # Top-level with conv3x3_adder_tree
 │   ├── systolic_aray/                    # Systolic Array Architecture
 │   │   ├── shift_delay.v                       # DEPTH-cycle delay line (SRL), skew alignment
 │   │   ├── systolic_pe.v                       # 1 Processing Element = 1 DSP48E1 multiply-accumulate
-│   │   ├── cnn_systolic.v                      # conv_systolic: 9 PEs in a DSP cascade chain
-│   │   └── top_module.v                        # Top-level with conv_systolic
-│   └── axi_wrapper/                      # SoC integration (AXI4-Stream + AXI4-Lite)
-│       ├── conv3x3_axis_top.v                  # Top of the IP used in the Zynq block design
-│       ├── conv3x3_axi_lite_regs.v             # AXI4-Lite register file (kernel, size, control, status)
-│       └── sync_fifo.v                         # Output FIFO (4096 x 8, BRAM) for stream backpressure
+│   │   ├── conv3x3_systolic.v                  # conv3x3_systolic: 9 PEs in a DSP cascade chain
+│   │   └── top_module.v                        # Top-level with conv3x3_systolic
+│   ├── axi_wrapper/                      # SoC integration (AXI4-Stream + AXI4-Lite)
+│   │   ├── conv3x3_axis_top.v                  # Top of the IP used in the Zynq block design
+│   │   ├── conv3x3_axi_lite_regs.v             # AXI4-Lite register file (kernel, size, control, status)
+│   │   └── sync_fifo.v                         # Output FIFO (4096 x 8, BRAM) for stream backpressure
+│   └── lcd/                          # 3.5" ILI9488 SPI LCD output (EBAZ4205)
+│       └── ili9488_spi_ctrl.v                  # SPI write controller: AXI4-Lite commands + AXI4-Stream pixels
 ├── constraint/
 │   ├── constraints.xdc                   # clock constraint for the stand-alone cores
 │   └── ebaz4205.xdc                      # EBAZ4205 pins (Ethernet PHY over EMIO, LEDs)
@@ -131,6 +133,7 @@ FPGA_RealTime_Conv3x3_Processor/
 ├── docs/
 │   ├── GETTING_STARTED.md                    # step-by-step: clone, simulate, own image, synthesize
 │   ├── MODULES.md                            # module-by-module guide
+│   ├── LCD_ILI9488.md                        # 3.5" ILI9488 LCD + touch on EBAZ4205
 │   ├── README_vi.md                          # Vietnamese overview
 │   └── diagrams/                             # draw.io sources of every block diagram
 ├── image/                                  # block diagrams (png/svg) + figures
@@ -149,8 +152,8 @@ FPGA_RealTime_Conv3x3_Processor/
 | 3 | `line_buffer` | `line_buffer.v` | Stores the previous 2 image lines in one dual-port RAM (BRAM-friendly), outputs one column of 3 rows. |
 | 4 | `window_3x3` | `window_3x3.v` | Builds the 3x3 pixel window (p11 to p33) and applies zero/replicate padding at the image borders. |
 | 5 | `kernel_regs` | `kernel_regs.v` | Shadow registers for the runtime kernel: new coefficients / shift / bias take effect at the next frame start. Reset value = identity kernel. |
-| 6 | `conv_adder_tree` | `cnn_adder_tree.v` | Convolution core, **Adder Tree**: 9 DSP48E1 multipliers on the same window, products + bias summed in one combinational adder tree, then shift and clip. Latency 5 clk. |
-| 7 | `conv_systolic` | `cnn_systolic.v` | Convolution core, **Systolic Array**: 9 PEs on 9 DSP48E1 in a cascade chain, every PE busy every cycle on a different window. Same ports as `conv_adder_tree`. Latency 13 clk. |
+| 6 | `conv3x3_adder_tree` | `conv3x3_adder_tree.v` | Convolution core, **Adder Tree**: 9 DSP48E1 multipliers on the same window, products + bias summed in one combinational adder tree, then shift and clip. Latency 5 clk. |
+| 7 | `conv3x3_systolic` | `conv3x3_systolic.v` | Convolution core, **Systolic Array**: 9 PEs on 9 DSP48E1 in a cascade chain, every PE busy every cycle on a different window. Same ports as `conv3x3_adder_tree`. Latency 13 clk. |
 | 8 | `systolic_pe` | `systolic_pe.v` | One Processing Element = one DSP48E1: `psum_out = psum_in + pixel x weight` (AREG/BREG, MREG, PREG). |
 | 9 | `shift_delay` | `shift_delay.v` | Generic DEPTH-cycle delay (no reset, maps to SRL16). Aligns pixel, coefficient, bias and shift with the PE chain. |
 | 10 | `conv3x3_axis_top` | `RTL/axi_wrapper/conv3x3_axis_top.v` | AXI4-Stream in/out + AXI4-Lite wrapper of the convolution core; the IP placed next to the AXI DMA in the Zynq block design. |
@@ -159,6 +162,7 @@ FPGA_RealTime_Conv3x3_Processor/
 | 13 | `tb_top_module` | `tb/testbench_top.v` | Self-checking top-level testbench: drives frames with random idle cycles, checks every pixel against the golden model. |
 | 14 | `tb_conv_core` | `tb/tb_conv_core.v` | Self-checking core testbench: both cores vs. a reference model, 46,099 windows, 36 kernels, latency checked. |
 | 15 | `tb_conv3x3_axis_top` | `tb/axi_wrapper/tb_conv3x3_axis_top.v` | Self-checking wrapper testbench: AXI-Lite configuration, AXI-Stream frames with random stalls. |
+| 16 | `ili9488_spi_ctrl` | `RTL/lcd/ili9488_spi_ctrl.v` | 4-wire SPI controller for the 3.5" ILI9488 LCD on EBAZ4205: AXI4-Lite command FIFO + AXI4-Stream pixels from a second AXI DMA (gray 8-bit pixel sent as 3 bytes). See [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md). |
 
 ---
 
@@ -301,9 +305,9 @@ Example kernels (all verified bit-exact in `tb_conv_core.v`):
 | Laplacian 8 (offset to mid-grey) | -1 -1 -1 -1 8 -1 -1 -1 -1 | 2 | 512 |
 | Emboss | -2 -1 0 -1 1 1 0 1 2 | 0 | 128 |
 
-#### 6.6.1 Adder Tree: `cnn_adder_tree.v`
+#### 6.6.1 Adder Tree: `conv3x3_adder_tree.v`
 
-![conv_adder_tree structure](image/adder_tree_block_diagram.png)
+![conv3x3_adder_tree structure](image/adder_tree_block_diagram.png)
 
 | # | Port | Type | Bit-width | Description |
 | --- | --- | --- | --- | --- |
@@ -325,7 +329,7 @@ Example kernels (all verified bit-exact in `tb_conv_core.v`):
 
 **How it works:** a 1-D weight-stationary systolic array. PE k holds coefficient w_k and receives pixel p_k skewed by k-1 cycles (`shift_delay`), so it adds its product to the partial sum that PE k-1 produced for the same window one cycle earlier. The partial sum moves PE1 -> PE9 on the DSP48E1 cascade (PCOUT -> PCIN); the bias enters PE1 as its partial-sum input. Every cycle all 9 DSPs work, each on a different window, so throughput is 1 pixel/clk with only one adder per stage on the critical path. Latency 13 clk = 8 (skew) + 3 (DSP pipeline) + 2 (shift, clip).
 
-##### 6.6.2.1 `cnn_systolic.v`
+##### 6.6.2.1 `conv3x3_systolic.v`
 
 Same port table as 6.6.1 (ports 1 to 9); `data_valid_out` is `data_valid_in` delayed **13** clk.
 
@@ -438,7 +442,7 @@ No reset on purpose: the delay line maps to SRL16 LUTs; the valid chain carries 
 - **Frame Control:** `frame_ctrl.v` tracks the row/column of each pixel, flags the image borders and drains the last row at the end of each frame.
 - **Data Buffering:** `line_buffer.v` stores the 2 previous lines in a dual-port RAM.
 - **3x3 Window Generation:** `window_3x3.v` combines line buffer data with the current pixel to extract the 3x3 window (`p11` to `p33`) and pads the borders (zero or replicate).
-- **Convolution Calculation:** The 3x3 window is sent to the convolution core (either `cnn_adder_tree.v` or `cnn_systolic.v`, depending on which architecture is instantiated in `top_module.v`), which applies the runtime kernel (`kernel_regs`) and computes `clip((sum + bias) >>> shift)`.
+- **Convolution Calculation:** The 3x3 window is sent to the convolution core (either `conv3x3_adder_tree.v` or `conv3x3_systolic.v`, depending on which architecture is instantiated in `top_module.v`), which applies the runtime kernel (`kernel_regs`) and computes `clip((sum + bias) >>> shift)`.
 
 ### 3. Output Stage
 
@@ -462,7 +466,7 @@ python scripts/run_sim.py --sim iverilog                               # Icarus 
 
 # or by hand with xsim, from the repo root (adder tree, 64x64)
 python golden_model/golden_model.py gen --input-hex results/64x64/adder_tree/input_data_64.hex --width 64 --height 64 --out tb/vectors/64x64
-xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
+xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/conv3x3_adder_tree.v RTL/adder_tree/top_module.v
 xelab tb_top_module -s sim                 # other size: add -generic_top IMG_W=128 -generic_top IMG_H=128
 xsim sim -R                                # vectors from tb/vectors/<IMG_W>x<IMG_H> (or -testplusarg DATA_DIR=...)
 python golden_model/compare_my_image.py --size 64x64 --arch "Adder Tree"
@@ -495,7 +499,7 @@ The cores are also tested on their own with any kernel (`tb/tb_conv_core.v`): 46
 `run_sim.py` runs this test first. By hand with xsim:
 
 ```powershell
-xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v RTL/adder_tree/cnn_adder_tree.v
+xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/conv3x3_systolic.v RTL/adder_tree/conv3x3_adder_tree.v
 xelab tb_conv_core -s sim
 xsim sim -R         # prints a per-kernel table and TEST PASSED
 ```
@@ -516,7 +520,7 @@ where **WNS (Worst Negative Slack)** is read directly from the Design Timing Sum
 
 > The tables in 8.2 and 8.3 were measured on the previous RTL (hardcoded kernel, shift-register line buffer). With constant coefficients Vivado folded every multiply into LUT adders, so both cores used only **1 DSP** (the `x114` of blur). They will be replaced by the results of section 8.4.
 
-### 8.2 Adder Tree (`cnn_adder_tree.v`, previous RTL)
+### 8.2 Adder Tree (`conv3x3_adder_tree.v`, previous RTL)
 
 | Image Size | LUT | FF | DSP | WNS (ns) | Fmax (MHz) |
 |---|---|---|---|---|---|
@@ -526,7 +530,7 @@ where **WNS (Worst Negative Slack)** is read directly from the Design Timing Sum
 
 Pipeline Latency: **3 clock cycles** (fixed, independent of image size)
 
-### 8.3 Systolic Array (`cnn_systolic.v`, previous RTL)
+### 8.3 Systolic Array (`conv3x3_systolic.v`, previous RTL)
 
 | Image Size | LUT | FF | DSP | WNS (ns) | Fmax (MHz) |
 |---|---|---|---|---|---|
@@ -540,16 +544,16 @@ Pipeline Latency: **10 clock cycles** (fixed, independent of image size)
 
 | Core | DSP48E1 | Core latency | Source |
 | --- | --- | --- | --- |
-| `conv_adder_tree` | 9 | 5 clk | Yosys `synth_xilinx -family xc7 -flatten` |
-| `conv_systolic` | 9 | 13 clk | Yosys `synth_xilinx -family xc7 -flatten` |
+| `conv3x3_adder_tree` | 9 | 5 clk | Yosys `synth_xilinx -family xc7 -flatten` |
+| `conv3x3_systolic` | 9 | 13 clk | Yosys `synth_xilinx -family xc7 -flatten` |
 
 **Vivado 2020.2, xc7z010clg400-1, out-of-context synthesis, clock 5.5 ns (182 MHz):**
 
 | Design | DSP48E1 | LUT | FF | BRAM | WNS (setup) | WHS (hold) | Est. Fmax |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `top_module` (systolic, MAX_WIDTH 256) | 9 | 301 | 504 | 1 x RAMB18 | +0.483 ns | +0.083 ns | ~199 MHz |
-| `conv_systolic` (core only, `synth_cores.tcl`) | 9 | 133 | 321 | - | +2.481 ns | - | ~330 MHz |
-| `conv_adder_tree` (core only, `synth_cores.tcl`) | 9 | 161 | 97 | - | -0.854 ns | - | ~157 MHz |
+| `conv3x3_systolic` (core only, `synth_cores.tcl`) | 9 | 133 | 321 | - | +2.481 ns | - | ~330 MHz |
+| `conv3x3_adder_tree` (core only, `synth_cores.tcl`) | 9 | 161 | 97 | - | -0.854 ns | - | ~157 MHz |
 
 Post-synthesis estimates (before place & route), 0 warnings. The adder tree is limited by its single-cycle 10-input adder (DSP output -> carry chains -> `sum` register); the systolic array only has one DSP post-adder per stage. Both are far above the 100 MHz fabric clock used on the EBAZ4205. Behavioural xsim of the same project: 64x64, 4/4 configurations bit-exact.
 
@@ -623,5 +627,7 @@ python sw/host/conv_client.py --list-kernels
 ```
 
 Without a board, `python sw/host/board_emulator.py` plus `--ip 127.0.0.1` tests the PC tool with the same protocol.
+
+**LCD output (optional):** a 3.5" ILI9488 SPI LCD with touch on header DATA1 shows each frame and its result; touch buttons change the kernel on the board. Wiring, register map and build steps: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md).
 
 **Results on EBAZ4205** (to be filled after the first board run): LUT / FF / DSP / BRAM, WNS at 100 MHz, measured pixel/clk from the CYCLES register.

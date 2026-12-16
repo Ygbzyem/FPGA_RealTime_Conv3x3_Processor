@@ -32,7 +32,7 @@ i_pixel ──► line_buffer ──► window_3x3 ──► conv core ──►
 | Position + border flags | `frame_ctrl` | 1 (aligned with line buffer read) | counters |
 | Two previous rows | `line_buffer` | 1 | 1 dual-port RAM (BRAM or LUTRAM) |
 | 3×3 window + padding | `window_3x3` | 2 | 9×8 FF + 3 column regs |
-| Multiply + sum + scale | `conv_adder_tree` / `conv_systolic` | 5 / 13 | 9 DSP48E1 each |
+| Multiply + sum + scale | `conv3x3_adder_tree` / `conv3x3_systolic` | 5 / 13 | 9 DSP48E1 each |
 | **Total** pixel (1,1) in → pixel (0,0) out | `top_module` | **8 / 16** | |
 
 ---
@@ -159,7 +159,7 @@ no pipeline drain is needed between kernels.
 
 ---
 
-## 7. `conv_adder_tree` (`RTL/adder_tree/cnn_adder_tree.v`)
+## 7. `conv3x3_adder_tree` (`RTL/adder_tree/conv3x3_adder_tree.v`)
 
 **Role.** The parallel (spatial) core: 9 multipliers side by side, then one
 adder tree.
@@ -180,7 +180,7 @@ wide combinational stage: it limits Fmax and uses more LUTs.
 
 ---
 
-## 8. `conv_systolic` (`RTL/systolic_aray/cnn_systolic.v`)
+## 8. `conv3x3_systolic` (`RTL/systolic_aray/conv3x3_systolic.v`)
 
 **Role.** The pipelined (temporal) core: a 1-D weight-stationary systolic
 chain of 9 PEs, one DSP48E1 each, with the partial sum flowing PE1 → PE9.
@@ -274,7 +274,19 @@ drives `m_axis_tdata` directly.
 
 ---
 
-## 14. Verification and tools
+## 14. `ili9488_spi_ctrl` (`RTL/lcd/ili9488_spi_ctrl.v`)
+
+Write-only 4-wire SPI controller (SCK, MOSI, DC, CS) for the 3.5" ILI9488 LCD.
+The ARM writes commands through an AXI4-Lite register file into a command FIFO;
+a second AXI DMA (MM2S) streams pixels on an 8-bit AXI4-Stream. In GRAY mode
+one grey byte is sent as the three bytes {p, p, p} (ILI9488 SPI is 18-bit
+colour only); in RAW mode every byte is sent once. Commands have priority over
+starting a new pixel. SPI mode 0, f_SCK = f_aclk / (2 * (CLKDIV + 1)).
+Full description, wiring and register map: [LCD_ILI9488.md](LCD_ILI9488.md).
+
+---
+
+## 15. Verification and tools
 
 | Item | What it checks |
 | --- | --- |
