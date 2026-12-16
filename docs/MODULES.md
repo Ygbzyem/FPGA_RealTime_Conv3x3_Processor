@@ -279,7 +279,7 @@ drives `m_axis_tdata` directly.
 | Item | What it checks |
 | --- | --- |
 | `tb/tb_conv_core.v` | Both cores side by side against a reference model in the testbench: 36 kernels (identity, Sobel, Laplacian, Gaussian, box, sharpen, emboss, random…), 46,099 windows, ~15 % input bubbles, kernel change on the last window of a frame. Checks value, latency (13 / 5) and count. Prints `TEST PASSED`. |
-| `tb/testbench_<N>x<N>.v` | Full `top_module` on real images, output written to `results/` |
+| `tb/testbench_top.v` | Full `top_module` on real images, any size (`IMG_W`/`IMG_H` parameters): sharpen/blur x zero/replicate, two frames each, every pixel checked bit-exact against the golden model |
 | `golden_model/golden_model.py` | Bit-exact Python model; generates `tb/vectors/<W>x<H>` and compares strictly (no tolerance, no offset search) |
 | `scripts/run_sim.py` | One command: vectors + both cores + 64², 128², 256², 37×23 + compare |
 | `tb/axi_wrapper/run_axis_tb.py` | Wrapper: AXI-Lite config, 3 frames with random stalls on both stream sides, kernel change between frames |
