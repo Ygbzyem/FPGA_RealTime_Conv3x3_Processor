@@ -24,8 +24,11 @@
 //     kernel inputs are overwritten with garbage in the middle of each frame
 //     to prove the shadow registers only change on i_update
 //
-// Run (Icarus):  iverilog -g2005 -o sim tb/tb_conv_core.v RTL/common/kernel_regs.v \
-//                  RTL/systolic_aray/*.v RTL/adder_tree/cnn_adder_tree.v && vvp sim
+// Run: python scripts/run_sim.py   (runs this test first, Vivado xsim)
+// By hand with xsim, from the repository root:
+//   xvlog tb/tb_conv_core.v RTL/common/kernel_regs.v RTL/systolic_aray/systolic_pe.v RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v RTL/adder_tree/cnn_adder_tree.v
+//   xelab tb_conv_core -s sim
+//   xsim sim -R
 // (exclude top_module.v files: they are not needed here)
 // ============================================================================
 module tb_conv_core;

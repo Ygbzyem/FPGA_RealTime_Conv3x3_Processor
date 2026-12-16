@@ -88,22 +88,42 @@ clock**.
 
 ## 5. Chạy thử
 
-Cần Python 3 và Icarus Verilog.
+Cần Python 3 (numpy) và Vivado (trình mô phỏng xsim có sẵn trong Vivado).
+Script tự tìm Vivado trong `PATH`, biến `XILINX_VIVADO` hoặc bản cài mới nhất ở
+`C:/Xilinx/Vivado/<phiên bản>`. Thư mục làm việc của xsim nằm ở `build/sim/`.
 
-```bash
-# Kiểm tra cả hai lõi với 36 kernel khác nhau (Sobel, Laplacian, Gaussian, ...)
-iverilog -g2005 -o tb_core.vvp tb/tb_conv_core.v RTL/common/kernel_regs.v \
-    RTL/adder_tree/cnn_adder_tree.v RTL/systolic_aray/systolic_pe.v \
-    RTL/systolic_aray/shift_delay.v RTL/systolic_aray/cnn_systolic.v
-vvp tb_core.vvp            # in ra "TEST PASSED"
-
-# Hồi quy toàn mạch: tạo vector, chạy cả hai lõi trên ảnh 64x64, 128x128,
-# 256x256, 37x23 và so sánh chính xác từng bit với golden model
+```powershell
+# Một lệnh: kiểm tra lõi với 36 kernel (Sobel, Laplacian, Gaussian, ...),
+# rồi chạy cả hai lõi trên ảnh 64x64, 128x128, 256x256, 37x23 và so sánh
+# chính xác từng bit với golden model
 python scripts/run_sim.py
+
+# Nếu Vivado không nằm trong PATH
+python scripts/run_sim.py --vivado-bin "C:/Xilinx/Vivado/2023.2/bin"
+
+# Testbench của wrapper AXI với lõi thật
+python tb/axi_wrapper/run_axis_tb.py --rtl RTL/systolic_aray
+
+# Tổng hợp hai lõi: in số DSP48E1, LUT, FF và WNS của từng lõi
+vivado -mode batch -source scripts/synth/synth_cores.tcl
 ```
 
 Kết quả hiện tại: `tb_conv_core` đúng 46 099 / 46 099 cửa sổ cho cả hai lõi;
 `run_sim.py` **ALL PASS** trên mọi kích thước ảnh, cả zero và replicate padding.
+
+### Thử với ảnh của bạn
+
+Ảnh để ở đâu cũng được (png, jpg, bmp, ...). Script tự chuyển sang ảnh xám 8 bit,
+thu nhỏ để cạnh dài nhất là 256 px (hoặc theo `--size`), mô phỏng bằng xsim và
+so sánh từng pixel với golden model.
+
+```powershell
+python scripts/run_image.py C:/Users/me/Pictures/meo.jpg
+python scripts/run_image.py C:/Users/me/Pictures/meo.jpg --size 320x240 --arch both
+```
+
+Kết quả nằm ở `build/image_test/<tên ảnh>_<W>x<H>/<lõi>/`. Mở `preview.png` để
+xem ảnh gốc và 4 ảnh kết quả của RTL (sharpen/blur, padding zero/replicate).
 
 ## 6. Chạy trên board EBAZ4205
 
