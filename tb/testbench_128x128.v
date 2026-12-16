@@ -15,10 +15,11 @@
 //   <DATA_DIR>/input.hex, <DATA_DIR>/expected_<filter>_<pad>.hex
 // Outputs: <DATA_DIR>/output_<filter>_<pad>.hex (first frame of each test)
 //
-// Run from the repository root, e.g. (Icarus):
-//   iverilog -g2005 -o sim.vvp tb/testbench_128x128.v RTL/common/*.v RTL/adder_tree/*.v
-//   vvp sim.vvp +DATA_DIR=tb/vectors/128x128
-// ModelSim: vsim tb_top_module +DATA_DIR=tb/vectors/128x128   (cwd = repo root)
+// Run: python scripts/run_sim.py   (Vivado xsim, all sizes, both cores)
+// By hand with xsim, from the repository root (one architecture at a time):
+//   xvlog tb/testbench_128x128.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
+//   xelab tb_top_module -s sim
+//   xsim sim -R -testplusarg DATA_DIR=tb/vectors/128x128
 //
 // Signals are driven with non-blocking assignments right after the clock edge
 // and sampled on the clock edge -> no TB/DUT race.
