@@ -18,8 +18,12 @@
 // Latency: LATENCY = 5 cycles from (data_valid_in, p11..p33) to
 //          (data_valid_out, o_pixel):
 //          input reg -> product reg -> adder tree -> shift -> clip
+//
+// DSP mapping: use_dsp is set on the product registers only. A module-wide
+// use_dsp = "yes" made Vivado also map the adder tree onto a cascade of 4
+// extra DSP48E1 (13 in total) with an unregistered PCOUT->PCIN chain of
+// ~7.5 ns; the tree is meant to be built from fabric carry chains.
 // ============================================================================
-(* use_dsp = "yes" *)
 module conv_adder_tree #(
     parameter ACC_WIDTH = 20
 )(
@@ -48,7 +52,7 @@ module conv_adder_tree #(
     // ------------------------------------------------------------------------
     reg signed [8:0]  a_r [1:9];
     reg signed [7:0]  b_r [1:9];
-    reg signed [16:0] m_r [1:9];
+    (* use_dsp = "yes" *) reg signed [16:0] m_r [1:9];
     integer k;
 
     always @(posedge i_clk) begin
@@ -79,7 +83,7 @@ module conv_adder_tree #(
     // ------------------------------------------------------------------------
     // Stage 3: single-cycle adder tree of 9 products + bias.
     // ------------------------------------------------------------------------
-    reg signed [ACC_WIDTH-1:0] sum;
+    (* use_dsp = "no" *) reg signed [ACC_WIDTH-1:0] sum;
     always @(posedge i_clk) begin
         if (i_reset) sum <= {ACC_WIDTH{1'b0}};
         else         sum <= ((m_r[1] + m_r[2]) + (m_r[3] + m_r[4]))
