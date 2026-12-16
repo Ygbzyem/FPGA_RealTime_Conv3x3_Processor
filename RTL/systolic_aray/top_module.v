@@ -7,7 +7,7 @@
 //   frame_ctrl  : row/column counters, border flags, last-row drain, SOF/EOL
 //   line_buffer : 2 image rows in one dual-port RAM
 //   window_3x3  : 3x3 window + zero/replicate padding
-//   conv core   : conv_systolic (runtime 3x3 kernel, shift, bias)
+//   conv core   : conv3x3_systolic (runtime 3x3 kernel, shift, bias)
 //   kernel_regs : shadow registers, new kernel applied at frame start
 //
 // Handshake: a pixel is accepted when data_valid_in && o_ready. After the
@@ -111,7 +111,7 @@ kernel_regs kernel_regs_inst (
         .o_bias(bias)
     );
 
-conv_systolic conv_systolic_inst (
+conv3x3_systolic conv3x3_systolic_inst (
         .i_clk(i_clk),
         .i_reset(i_reset),
         .data_valid_in(win_valid),

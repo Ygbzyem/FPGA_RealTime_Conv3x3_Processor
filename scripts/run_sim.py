@@ -44,8 +44,8 @@ CORE_TB_SOURCES = [
     "RTL/common/kernel_regs.v",
     "RTL/systolic_aray/systolic_pe.v",
     "RTL/systolic_aray/shift_delay.v",
-    "RTL/systolic_aray/cnn_systolic.v",
-    "RTL/adder_tree/cnn_adder_tree.v",
+    "RTL/systolic_aray/conv3x3_systolic.v",
+    "RTL/adder_tree/conv3x3_adder_tree.v",
 ]
 
 

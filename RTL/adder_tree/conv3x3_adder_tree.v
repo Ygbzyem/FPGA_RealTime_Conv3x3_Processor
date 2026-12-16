@@ -1,5 +1,5 @@
 // ============================================================================
-// conv_adder_tree - 3x3 convolution core, parallel multipliers + adder tree.
+// conv3x3_adder_tree - 3x3 convolution core, parallel multipliers + adder tree.
 //
 //   o_pixel = clip_[0,255]( (sum_{k=1..9} w_k * p_k + bias) >>> shift )
 //
@@ -8,11 +8,11 @@
 //     using the AREG/BREG + MREG pipeline registers).
 //   * The 9 products and the bias are summed in ONE combinational adder tree
 //     (one register stage). This is the long critical path that the systolic
-//     version (conv_systolic) breaks into 9 single-add stages.
+//     version (conv3x3_systolic) breaks into 9 single-add stages.
 //   * Shift and bias travel with their window, so the kernel can change on any
 //     window boundary without mixing two kernels in one output pixel.
 //
-// Coefficient packing: identical to conv_systolic,
+// Coefficient packing: identical to conv3x3_systolic,
 //   i_kernel[8k-1 -: 8] = w_k for p11 p12 p13 p21 p22 p23 p31 p32 p33.
 //
 // Latency: LATENCY = 5 cycles from (data_valid_in, p11..p33) to
@@ -24,7 +24,7 @@
 // extra DSP48E1 (13 in total) with an unregistered PCOUT->PCIN chain of
 // ~7.5 ns; the tree is meant to be built from fabric carry chains.
 // ============================================================================
-module conv_adder_tree #(
+module conv3x3_adder_tree #(
     parameter ACC_WIDTH = 20
 )(
     input               i_clk,

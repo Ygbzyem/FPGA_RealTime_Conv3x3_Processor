@@ -22,7 +22,7 @@
 //
 // Run: python scripts/run_sim.py   (Vivado xsim, all sizes, both cores)
 // By hand with xsim, from the repository root (one architecture at a time):
-//   xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/cnn_adder_tree.v RTL/adder_tree/top_module.v
+//   xvlog tb/testbench_top.v RTL/common/frame_ctrl.v RTL/common/kernel_regs.v RTL/common/line_buffer.v RTL/common/window_3x3.v RTL/adder_tree/conv3x3_adder_tree.v RTL/adder_tree/top_module.v
 //   xelab tb_top_module -s sim -generic_top IMG_W=128 -generic_top IMG_H=128
 //   xsim sim -R               (vectors from tb/vectors/128x128)
 // Default size (no -generic_top): 64x64.
