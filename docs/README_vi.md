@@ -88,6 +88,8 @@ clock**.
 
 ## 5. Chạy thử
 
+Hướng dẫn từng bước cho người mới clone repo (tiếng Anh): [GETTING_STARTED.md](GETTING_STARTED.md).
+
 Cần Python 3 (numpy) và Vivado (trình mô phỏng xsim có sẵn trong Vivado).
 Script tự tìm Vivado trong `PATH`, biến `XILINX_VIVADO` hoặc bản cài mới nhất ở
 `C:/Xilinx/Vivado/<phiên bản>`. Thư mục làm việc của xsim nằm ở `build/sim/`.
@@ -118,9 +120,20 @@ thu nhỏ để cạnh dài nhất là 256 px (hoặc theo `--size`), mô phỏn
 so sánh từng pixel với golden model.
 
 ```powershell
-python scripts/run_image.py C:/Users/me/Pictures/meo.jpg
-python scripts/run_image.py C:/Users/me/Pictures/meo.jpg --size 320x240 --arch both
+python scripts/run_image.py C:/Users/tungd/Pictures/images.jpg
+python scripts/run_image.py C:/Users/tungd/Pictures/images.jpg --size 320x240 --arch both
 ```
+
+Các phần có thể thay đổi:
+
+| Phần | Ý nghĩa | Ví dụ |
+| --- | --- | --- |
+| `C:/Users/tungd/Pictures/images.jpg` | đường dẫn tới ảnh, đổi tên/thư mục tuỳ ý (png, jpg, bmp, ...) | `D:/anh/meo.png` |
+| `--size 320x240` | kích thước `RỘNGxCAO` sau khi thu nhỏ, từ 3x3 đến 4095x4095; bỏ đi thì tự giữ tỉ lệ, cạnh dài 256 px | `--size 128x128` |
+| `--arch both` | lõi chạy: `systolic_aray` (mặc định), `adder_tree` hoặc `both` | `--arch adder_tree` |
+
+Đường dẫn có dấu cách thì đặt trong ngoặc kép: `"C:/Users/tungd/My Pictures/anh 1.jpg"`.
+Ảnh càng lớn mô phỏng càng lâu (256 px khoảng 1 phút một lõi).
 
 Kết quả nằm ở `build/image_test/<tên ảnh>_<W>x<H>/<lõi>/`. Mở `preview.png` để
 xem ảnh gốc và 4 ảnh kết quả của RTL (sharpen/blur, padding zero/replicate).

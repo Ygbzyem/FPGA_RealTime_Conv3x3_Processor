@@ -95,3 +95,7 @@ timestamp,run_label,architecture,filter,pad,pixels,mismatches,max_abs_err,psnr_d
 2026-12-16T20:14:43,37x23_systolic_aray,Systolic Array,sharpen,replicate,851,0,0,inf,PASS
 2026-12-16T20:14:44,37x23_systolic_aray,Systolic Array,blur,zero,851,0,0,inf,PASS
 2026-12-16T20:14:44,37x23_systolic_aray,Systolic Array,blur,replicate,851,0,0,inf,PASS
+2026-12-16T20:30:10,320x240,Systolic Array,sharpen,zero,76800,0,0,inf,PASS
+2026-12-16T20:30:10,320x240,Systolic Array,sharpen,replicate,76800,0,0,inf,PASS
+2026-12-16T20:30:10,320x240,Systolic Array,blur,zero,76800,0,0,inf,PASS
+2026-12-16T20:30:10,320x240,Systolic Array,blur,replicate,76800,0,0,inf,PASS
