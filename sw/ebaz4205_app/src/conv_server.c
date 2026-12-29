@@ -28,7 +28,7 @@
  *     uint32   length     number of payload bytes that follow
  *   followed by the output pixels (same layout as the input)
  *
- * LCD (optional, 3.5" ILI9488 on header DATA1): every gray frame and its
+ * LCD (optional, 2.8" ILI9341 on header DATA1): every gray frame and its
  * result are kept and shown on the screen; the touch buttons pick another
  * kernel / border mode and re-run the accelerator on the last frame, or
  * switch between the input and the result. If no LCD is found the server
@@ -39,7 +39,7 @@
 #include "lwip/tcp.h"
 #include "xil_printf.h"
 #include "conv3x3_hw.h"
-#include "lcd_ili9488.h"
+#include "lcd_ili9341.h"
 #include "ui.h"
 #include "xtime_l.h"
 

@@ -7,7 +7,7 @@
  * which keeps the PENIRQ (T_IRQ) output active.
  */
 #include "xpt2046.h"
-#include "lcd_ili9488.h"
+#include "lcd_ili9341.h"
 #include "xspips.h"
 #include "xparameters.h"
 
@@ -23,12 +23,17 @@
 #define CMD_Z2  0xC0    /* A2..A0 = 100: pressure Z2 */
 
 #define SAMPLES        7
-#define Z_THRESHOLD    200
+/* pressure = 4095 + Z1 - Z2. On the 2.8" module a firm press reads
+ * 1400..2400; readings under ~1000 come from a light or sliding touch and
+ * land away from the pen (measured on an ESP32-S3, 2026-12-29). */
+#define Z_THRESHOLD    1000
 
 static XSpiPs spi;
+/* measured on the 2.8" ILI9341 module (ESP32-S3 test, 2026-12-29): both
+ * axes run opposite to the screen in landscape (MADCTL 0x28) */
 static xpt2046_cal_t cal = {
-    .raw_x_left = 3800, .raw_x_right = 250,
-    .raw_y_top  = 3700, .raw_y_bottom = 350,
+    .raw_x_left = 3701, .raw_x_right = 616,
+    .raw_y_top  = 3767, .raw_y_bottom = 828,
     .swap_xy = 1,
 };
 

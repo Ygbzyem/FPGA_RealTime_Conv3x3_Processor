@@ -1,13 +1,13 @@
 /*
- * ui.c - screen layout and touch buttons on the 480x320 ILI9488 LCD.
+ * ui.c - screen layout and touch buttons on the 320x240 ILI9341 LCD.
  *
- * The control panel is drawn into an RGB frame buffer in DDR and sent with
- * the LCD DMA (raw mode); the image area is sent as 8-bit grey (the LCD
- * controller turns each grey byte into R = G = B).
+ * The control panel is drawn into an RGB565 frame buffer in DDR and sent
+ * with the LCD DMA (raw mode); the image area is sent as 8-bit grey (the LCD
+ * controller turns each grey byte into the 2 RGB565 bytes of R = G = B).
  */
 #include <string.h>
 #include "ui.h"
-#include "lcd_ili9488.h"
+#include "lcd_ili9341.h"
 #include "xpt2046.h"
 #include "font8x16.h"
 
@@ -24,26 +24,33 @@ const ui_kernel_t ui_kernels[UI_NUM_KERNELS] = {
     {"Edge",      {-1, -1, -1, -1,  8, -1, -1, -1, -1}, 0,   0},
 };
 
-/* ---------------- layout (panel coordinates, x 0 = screen x 256) -------- */
-#define BTN_W      104
-#define BTN_H      34
-#define COL0_X     6
-#define COL1_X     114
-#define ROW0_Y     26
-#define ROW_STEP   38
-#define TOGGLE_Y   (ROW0_Y + 5 * ROW_STEP)          /* row 6: view, border */
-#define STATUS_Y   (TOGGLE_Y + ROW_STEP + 2)        /* status band to the bottom */
+/* ---------------- layout (panel coordinates, x 0 = screen x 240) -------- */
+#define PAD        2
+#define FULL_W     (UI_PANEL_W - 2 * PAD)               /* 76 */
+#define NAME_Y     22                                   /* kernel name box */
+#define NAME_H     30
+#define ARROW_Y    (NAME_Y + NAME_H + 4)                /* < and > buttons */
+#define ARROW_H    40
+#define ARROW_W    37
+#define NEXT_X     (UI_PANEL_W - PAD - ARROW_W)
+#define VIEW_Y     (ARROW_Y + ARROW_H + 6)              /* Show: IN / OUT */
+#define BORDER_Y   (VIEW_Y + TOGGLE_H + 4)              /* Pad: REPL / ZERO */
+#define TOGGLE_H   34
+#define STATUS_Y   (BORDER_Y + TOGGLE_H + 4)            /* status band to the bottom */
 
-/* ---------------- colours ---------------- */
-typedef struct { uint8_t r, g, b; } rgb_t;
-static const rgb_t C_BG    = {24, 24, 32};
-static const rgb_t C_BTN   = {64, 64, 76};
-static const rgb_t C_SEL   = {0, 112, 220};
-static const rgb_t C_TEXT  = {240, 240, 240};
-static const rgb_t C_DIM   = {160, 160, 170};
+/* a press must be seen on this many polls in a row before it counts: the
+ * first readings of a resistive touch (light pressure) land off target */
+#define PRESS_POLLS 2
+
+/* ---------------- colours (RGB565) ---------------- */
+#define C_BG    LCD_RGB565(24, 24, 32)
+#define C_BTN   LCD_RGB565(64, 64, 76)
+#define C_SEL   LCD_RGB565(0, 112, 220)
+#define C_TEXT  LCD_RGB565(240, 240, 240)
+#define C_DIM   LCD_RGB565(160, 160, 170)
 
 /* ---------------- buffers (DDR, read by the LCD DMA) ---------------- */
-static uint8_t panel_fb[UI_PANEL_W * UI_PANEL_H * 3] __attribute__((aligned(64)));
+static uint8_t panel_fb[UI_PANEL_W * UI_PANEL_H * 2] __attribute__((aligned(64)));
 static uint8_t disp_buf[2][UI_IMG_W * UI_IMG_H]     __attribute__((aligned(64)));
 static uint8_t black[UI_IMG_W * UI_IMG_H]           __attribute__((aligned(64)));
 static int     disp_idx;
@@ -51,63 +58,60 @@ static int     disp_idx;
 static int  sel = 1;               /* Sharpen */
 static int  view_input = 0;
 static int  replicate = 1;
-static int  was_down = 0;
+static int  down_polls = 0;        /* polls in a row with a valid touch */
 static uint16_t last_x = 0xFFFF, last_y, last_w, last_h;
 
 /* ---------------- drawing into panel_fb ---------------- */
-static void fb_rect(int x, int y, int w, int h, rgb_t c)
+static inline void fb_px(int x, int y, uint16_t c)
 {
-    for (int j = y; j < y + h; j++)
-        for (int i = x; i < x + w; i++) {
-            uint8_t *p = &panel_fb[(j * UI_PANEL_W + i) * 3];
-            p[0] = c.r; p[1] = c.g; p[2] = c.b;
-        }
+    uint8_t *p = &panel_fb[(y * UI_PANEL_W + x) * 2];
+    p[0] = c >> 8;
+    p[1] = c & 0xFF;
 }
 
-static void fb_text(int x, int y, const char *s, rgb_t c)
+static void fb_rect(int x, int y, int w, int h, uint16_t c)
+{
+    for (int j = y; j < y + h; j++)
+        for (int i = x; i < x + w; i++)
+            fb_px(i, j, c);
+}
+
+static void fb_text(int x, int y, const char *s, uint16_t c)
 {
     for (; *s; s++, x += FONT_W) {
         unsigned ch = (unsigned char)*s;
-        if (ch < FONT_FIRST || ch > FONT_LAST || x + FONT_W > UI_PANEL_W)
+        if (ch < FONT_FIRST || ch > FONT_LAST || x < 0 || x + FONT_W > UI_PANEL_W)
             continue;
         const uint8_t *g = font8x16[ch - FONT_FIRST];
         for (int j = 0; j < FONT_H; j++)
             for (int i = 0; i < FONT_W; i++)
-                if (g[j] & (0x80 >> i)) {
-                    uint8_t *p = &panel_fb[((y + j) * UI_PANEL_W + x + i) * 3];
-                    p[0] = c.r; p[1] = c.g; p[2] = c.b;
-                }
+                if (g[j] & (0x80 >> i))
+                    fb_px(x + i, y + j, c);
     }
 }
 
-static void fb_button(int x, int y, const char *label, int selected)
+static void fb_text_c(int x, int y, int w, int h, const char *s, uint16_t c)
 {
-    fb_rect(x, y, BTN_W, BTN_H, selected ? C_SEL : C_BTN);
-    int tx = x + (BTN_W - (int)strlen(label) * FONT_W) / 2;
-    fb_text(tx, y + (BTN_H - FONT_H) / 2, label, C_TEXT);
+    fb_text(x + (w - (int)strlen(s) * FONT_W) / 2, y + (h - FONT_H) / 2, s, c);
 }
 
-static void btn_pos(int i, int *x, int *y)          /* kernel i, or 9 = Custom */
+static void fb_button(int x, int y, int w, int h, const char *label, uint16_t bg)
 {
-    *x = (i & 1) ? COL1_X : COL0_X;
-    *y = ROW0_Y + (i >> 1) * ROW_STEP;
+    fb_rect(x, y, w, h, bg);
+    fb_text_c(x, y, w, h, label, C_TEXT);
 }
 
 static void draw_panel(void)
 {
     fb_rect(0, 0, UI_PANEL_W, STATUS_Y, C_BG);
-    fb_text(6, 5, "Conv3x3 on EBAZ4205", C_TEXT);
-    for (int i = 0; i < UI_NUM_KERNELS; i++) {
-        int x, y;
-        btn_pos(i, &x, &y);
-        fb_button(x, y, ui_kernels[i].name, sel == i);
-    }
-    int x, y;
-    btn_pos(9, &x, &y);
-    fb_button(x, y, "Custom", sel == UI_CUSTOM);
-    fb_button(COL0_X, TOGGLE_Y, view_input ? "Show: IN" : "Show: OUT", 0);
-    fb_button(COL1_X, TOGGLE_Y, replicate ? "Pad: REPL" : "Pad: ZERO", 0);
-    lcd_draw_rgb(UI_PANEL_X, 0, UI_PANEL_W, STATUS_Y, panel_fb);
+    fb_text_c(0, 2, UI_PANEL_W, FONT_H, "Conv3x3", C_TEXT);
+    fb_button(PAD, NAME_Y, FULL_W, NAME_H,
+              sel == UI_CUSTOM ? "Custom" : ui_kernels[sel].name, C_SEL);
+    fb_button(PAD, ARROW_Y, ARROW_W, ARROW_H, "<", C_BTN);
+    fb_button(NEXT_X, ARROW_Y, ARROW_W, ARROW_H, ">", C_BTN);
+    fb_button(PAD, VIEW_Y, FULL_W, TOGGLE_H, view_input ? "Show: IN" : "Show: OUT", C_BTN);
+    fb_button(PAD, BORDER_Y, FULL_W, TOGGLE_H, replicate ? "Pad: REPL" : "Pad: ZERO", C_BTN);
+    lcd_draw_rgb565(UI_PANEL_X, 0, UI_PANEL_W, STATUS_Y, panel_fb);
 }
 
 static void utoa_pad(char *dst, uint32_t v)
@@ -121,20 +125,24 @@ static void utoa_pad(char *dst, uint32_t v)
 
 void ui_set_status(uint32_t cycles, uint32_t fps_x10)
 {
-    char line[32], num[12];
+    char line[16], num[12];
     fb_rect(0, STATUS_Y, UI_PANEL_W, UI_PANEL_H - STATUS_Y, C_BG);
 
-    strcpy(line, "PL: ");
-    utoa_pad(num, cycles); strcat(line, num); strcat(line, " clk");
-    fb_text(6, STATUS_Y + 4, line, C_DIM);
+    fb_text(4, STATUS_Y + 2, "PL clk:", C_DIM);
+    utoa_pad(num, cycles);
+    fb_text(4, STATUS_Y + 18, num, C_DIM);
 
-    strcpy(line, "LCD: ");
-    utoa_pad(num, fps_x10 / 10); strcat(line, num); strcat(line, ".");
-    utoa_pad(num, fps_x10 % 10); strcat(line, num); strcat(line, " fps");
-    fb_text(6, STATUS_Y + 24, line, C_DIM);
+    utoa_pad(line, fps_x10 / 10); strcat(line, ".");
+    utoa_pad(num, fps_x10 % 10);  strcat(line, num); strcat(line, " fps");
+    fb_text(4, STATUS_Y + 38, line, C_DIM);
 
-    lcd_draw_rgb(UI_PANEL_X, STATUS_Y, UI_PANEL_W, UI_PANEL_H - STATUS_Y,
-                 panel_fb + STATUS_Y * UI_PANEL_W * 3);
+    lcd_draw_rgb565(UI_PANEL_X, STATUS_Y, UI_PANEL_W, UI_PANEL_H - STATUS_Y,
+                    panel_fb + STATUS_Y * UI_PANEL_W * 2);
+}
+
+static int hit(int px, int py, int x, int y, int w, int h)
+{
+    return px >= x && px < x + w && py >= y && py < y + h;
 }
 
 /* ---------------- public ---------------- */
@@ -183,61 +191,71 @@ ui_event_t ui_poll(void)
     uint16_t x, y;
     if (!xpt2046_read(&x, &y)) {
         if (!lcd_touch_down())
-            was_down = 0;               /* pen up: next touch is a new press */
+            down_polls = 0;             /* pen up: next touch is a new press */
         return UI_EV_NONE;
     }
-    if (was_down)
-        return UI_EV_NONE;              /* act once per press */
-    was_down = 1;
+    if (down_polls >= PRESS_POLLS)
+        return UI_EV_NONE;              /* already handled: act once per press */
+    if (++down_polls < PRESS_POLLS)
+        return UI_EV_NONE;              /* wait for a settled reading */
     if (x < UI_PANEL_X)
         return UI_EV_NONE;
-    int px = x - UI_PANEL_X;
+    int px = x - UI_PANEL_X, py = y;
 
-    for (int i = 0; i < UI_NUM_KERNELS; i++) {
-        int bx, by;
-        btn_pos(i, &bx, &by);
-        if (px >= bx && px < bx + BTN_W && y >= by && y < by + BTN_H) {
-            sel = i;
-            draw_panel();
-            return UI_EV_KERNEL;
-        }
+    if (hit(px, py, PAD, ARROW_Y, ARROW_W, ARROW_H)) {           /* < */
+        sel = (sel == UI_CUSTOM || sel == 0) ? UI_NUM_KERNELS - 1 : sel - 1;
+        draw_panel();
+        return UI_EV_KERNEL;
     }
-    if (y >= TOGGLE_Y && y < TOGGLE_Y + BTN_H) {
-        if (px >= COL0_X && px < COL0_X + BTN_W) {
-            view_input = !view_input;
-            draw_panel();
-            return UI_EV_VIEW;
-        }
-        if (px >= COL1_X && px < COL1_X + BTN_W) {
-            replicate = !replicate;
-            draw_panel();
-            return UI_EV_BORDER;
-        }
+    if (hit(px, py, NEXT_X, ARROW_Y, ARROW_W, ARROW_H)) {        /* > */
+        sel = (sel == UI_CUSTOM || sel == UI_NUM_KERNELS - 1) ? 0 : sel + 1;
+        draw_panel();
+        return UI_EV_KERNEL;
+    }
+    if (hit(px, py, PAD, VIEW_Y, FULL_W, TOGGLE_H)) {
+        view_input = !view_input;
+        draw_panel();
+        return UI_EV_VIEW;
+    }
+    if (hit(px, py, PAD, BORDER_Y, FULL_W, TOGGLE_H)) {
+        replicate = !replicate;
+        draw_panel();
+        return UI_EV_BORDER;
     }
     return UI_EV_NONE;
 }
 
 int ui_show_frame(const uint8_t *img, uint16_t w, uint16_t h)
 {
-    /* integer down-scale so the frame fits 256 x 320 */
-    uint16_t f = 1;
-    while (w / f > UI_IMG_W || h / f > UI_IMG_H)
-        f++;
-    uint16_t dw = w / f, dh = h / f;
-    if (dw == 0 || dh == 0)
+    if (w == 0 || h == 0)
         return -1;
+    /* nearest-neighbour scale so the longer side fills 240 px: larger
+     * frames shrink (256 x 256 -> 240 x 240), small ones grow by a whole
+     * factor (64 x 64 -> 192 x 192) */
+    uint16_t m = w > h ? w : h;
+    uint32_t dw, dh;
+    if (m > UI_IMG_W) {
+        dw = (uint32_t)w * UI_IMG_W / m;
+        dh = (uint32_t)h * UI_IMG_H / m;
+    } else {
+        uint16_t k = UI_IMG_W / m;
+        dw = (uint32_t)w * k;
+        dh = (uint32_t)h * k;
+    }
+    if (dw == 0) dw = 1;
+    if (dh == 0) dh = 1;
 
     /* double buffer: the other one may still be read by the LCD DMA, this
      * one was finished before the previous draw started */
     disp_idx ^= 1;
     uint8_t *dst = disp_buf[disp_idx];
-    for (uint16_t r = 0; r < dh; r++) {
-        const uint8_t *src = img + (uint32_t)r * f * w;
-        if (f == 1) {
-            memcpy(dst + (uint32_t)r * dw, src, dw);
+    for (uint32_t r = 0; r < dh; r++) {
+        const uint8_t *src = img + (r * h / dh) * w;
+        if (dw == w) {
+            memcpy(dst + r * dw, src, dw);
         } else {
-            for (uint16_t c = 0; c < dw; c++)
-                dst[(uint32_t)r * dw + c] = src[(uint32_t)c * f];
+            for (uint32_t c = 0; c < dw; c++)
+                dst[r * dw + c] = src[c * w / dw];
         }
     }
 
