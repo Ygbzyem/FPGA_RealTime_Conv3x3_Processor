@@ -36,9 +36,10 @@ set_property -dict {PACKAGE_PIN W14 IOSTANDARD LVCMOS33} [get_ports {LED[0]}]
 set_property -dict {PACKAGE_PIN W13 IOSTANDARD LVCMOS33} [get_ports {LED[1]}]
 
 ## ---------------------------------------------------------------------------
-## ILI9488 3.5" SPI LCD + XPT2046 touch on header DATA1 (2x10, 2.0 mm pitch)
+## ILI9341 2.8" SPI LCD + XPT2046 touch on header DATA1 (2x10, 2.0 mm pitch)
 ## Bank 35 = 3.3 V. Header pin 3 = GND. Pins 1-2 = VCC-DATA (board input
-## 5-12 V): never power the LCD from them. LCD SDO is left unconnected.
+## 5-12 V): never power the LCD from them; feed module VCC from an external
+## 5 V supply (common GND). LCD SDO and the SD_* pins are left unconnected.
 ## Pin numbers: xjtuecho/EBAZ4205 Development/EBAZ4205.xdc
 ## ---------------------------------------------------------------------------
 ##                                                            header   LCD pin

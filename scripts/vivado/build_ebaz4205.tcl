@@ -3,7 +3,7 @@
 # ----------------------------------------------------------------------------
 # Creates the Vivado project for the EBAZ4205 board, builds the block design
 #   Zynq PS7 + AXI DMA (MM2S/S2MM, simple mode) + conv3x3_axis_top
-#   + ILI9488 3.5" LCD: AXI DMA (MM2S only) + ili9488_spi_ctrl, touch on PS SPI1
+#   + ILI9341 2.8" LCD: AXI DMA (MM2S only) + lcd_spi_ctrl, touch on PS SPI1
 # runs synthesis / implementation / bitstream and exports the XSA for Vitis.
 #
 # Usage (from the repository root, Vivado 2021.2 or newer):
@@ -24,7 +24,7 @@
 #   0x4040_0000  axi_dma_0   (AXI DMA register space, 64 KB)
 #   0x4041_0000  axi_dma_lcd (AXI DMA for the LCD pixel stream, 64 KB)
 #   0x43C0_0000  conv3x3_0   (conv3x3 AXI-Lite register file, 64 KB)
-#   0x43C1_0000  lcd_0       (ili9488_spi_ctrl AXI-Lite register file, 64 KB)
+#   0x43C1_0000  lcd_0       (lcd_spi_ctrl AXI-Lite register file, 64 KB)
 # Interrupts (IRQ_F2P): [0] DMA MM2S = ID 61, [1] DMA S2MM = ID 62, [2] conv3x3 done = ID 63,
 #                       [3] LCD DMA MM2S = ID 64
 # LCD pins (header DATA1) and touch SPI (PS SPI1 over EMIO): see constraint/ebaz4205.xdc
@@ -156,7 +156,7 @@ set conv [create_bd_cell -type module -reference conv3x3_axis_top conv3x3_0]
 connect_bd_intf_net [get_bd_intf_pins axi_dma_0/M_AXIS_MM2S] [get_bd_intf_pins conv3x3_0/s_axis]
 connect_bd_intf_net [get_bd_intf_pins conv3x3_0/m_axis]      [get_bd_intf_pins axi_dma_0/S_AXIS_S2MM]
 
-# --- ILI9488 LCD: second AXI DMA (MM2S only) + SPI controller ----------------
+# --- ILI9341 LCD: second AXI DMA (MM2S only) + SPI controller ----------------
 set dma_lcd [create_bd_cell -type ip -vlnv [vlnv_of axi_dma] axi_dma_lcd]
 set_property -dict [list \
     CONFIG.c_include_sg {0} \
@@ -167,7 +167,7 @@ set_property -dict [list \
     CONFIG.c_mm2s_burst_size {16} \
 ] $dma_lcd
 
-set lcd [create_bd_cell -type module -reference ili9488_spi_ctrl lcd_0]
+set lcd [create_bd_cell -type module -reference lcd_spi_ctrl lcd_0]
 connect_bd_intf_net [get_bd_intf_pins axi_dma_lcd/M_AXIS_MM2S] [get_bd_intf_pins lcd_0/s_axis]
 
 foreach {port pin} {lcd_sck o_lcd_sck lcd_mosi o_lcd_mosi lcd_dc o_lcd_dc \

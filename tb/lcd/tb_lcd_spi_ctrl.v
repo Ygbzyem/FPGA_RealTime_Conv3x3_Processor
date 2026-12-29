@@ -1,19 +1,19 @@
 `timescale 1ns / 1ps
 // ============================================================================
-// tb_ili9488_spi_ctrl.v
+// tb_lcd_spi_ctrl.v
 // ----------------------------------------------------------------------------
-// Self-checking testbench for RTL/lcd/ili9488_spi_ctrl.v.
+// Self-checking testbench for RTL/lcd/lcd_spi_ctrl.v.
 //
 // An AXI4-Lite master task writes the registers like the ARM does, an
 // AXI4-Stream source plays the AXI DMA (with random idle cycles), and an SPI
-// monitor plays the ILI9488: it shifts MOSI in on every rising SCK edge while
+// monitor plays the panel: it shifts MOSI in on every rising SCK edge while
 // CS is low and records each finished byte together with DC. Every recorded
 // byte is compared with the expected list.
 //
 // Checks:
 //   T1  reset values (ID, CLKDIV, CTRL)
-//   T2  CASET/PASET/RAMWR from the FIFO, then 37 grey pixels -> 111 data
-//       bytes; the DMA starts right after the last command write while the
+//   T2  CASET/PASET/RAMWR from the FIFO, then 37 grey pixels in RGB666
+//       mode -> 111 data bytes; the DMA starts right after the last command write while the
 //       commands still wait in the FIFO (commands must go first); PIXCNT = 37
 //   T3  RAW mode at CLKDIV = 0 (50 MHz SCK): 64 bytes back to back, the
 //       measured time must be 16 clocks per byte (no gaps)
@@ -22,13 +22,15 @@
 //   T5  soft reset in the middle of a stream: shifter stops, CS high, FIFO
 //       and pixel empty; the next transfer is correct again
 //   T6  touch pin and cs_hold bits
+//   T7  RGB565 grey mode (ILI9341): 240x240 window, 40 pixels incl. 0x00 and
+//       0xFF -> 80 data bytes {p[7:3],p[7:5]}, {p[4:2],p[7:3]}; CTRL read back
 //   all SCK half periods >= CLKDIV + 1 clocks, DC constant within a byte,
 //   CS never rises in the middle of a byte (except during T5)
 //
 // Run:  python tb/lcd/run_lcd_tb.py        (Vivado xsim)
 // Result line: "TEST PASSED" / "TEST FAILED"
 // ============================================================================
-module tb_ili9488_spi_ctrl;
+module tb_lcd_spi_ctrl;
 
     localparam CLK_NS = 10;                 // 100 MHz like FCLK0
 
@@ -52,7 +54,7 @@ module tb_ili9488_spi_ctrl;
     wire sck, mosi, dc, cs_n, lcd_rst_n, lcd_bl;
     reg  touch_irq_n = 1'b1;
 
-    ili9488_spi_ctrl dut (
+    lcd_spi_ctrl dut (
         .aclk(clk), .aresetn(aresetn),
         .s_axi_awaddr(awaddr), .s_axi_awprot(3'd0), .s_axi_awvalid(awvalid), .s_axi_awready(awready),
         .s_axi_wdata(wdata), .s_axi_wstrb(wstrb), .s_axi_wvalid(wvalid), .s_axi_wready(wready),
@@ -154,7 +156,7 @@ module tb_ili9488_spi_ctrl;
     end
 
     // ------------------------------------------------------------------
-    // SPI monitor = the ILI9488 (mode 0: sample on the rising SCK edge)
+    // SPI monitor = the panel (mode 0: sample on the rising SCK edge)
     // ------------------------------------------------------------------
     reg [7:0] mon_sh = 0;
     integer   mon_bits = 0, got_n = 0;
@@ -224,7 +226,7 @@ module tb_ili9488_spi_ctrl;
         repeat (3) @(posedge clk);
 
         // ---------------- T1: reset values ----------------
-        axi_read(A_ID, rd);      check("ID", rd, 32'h9488_0100);
+        axi_read(A_ID, rd);      check("ID", rd, 32'h1CD0_0200);
         axi_read(A_CLKDIV, rd);  check("CLKDIV reset", rd, 32'd2);
         axi_read(A_CTRL, rd);    check("CTRL reset", rd, 32'd0);
         check("lcd_rst_n after reset", lcd_rst_n, 0);
@@ -353,12 +355,46 @@ module tb_ili9488_spi_ctrl;
         check("T6 cs released", cs_n, 1);
         $display("T6 touch and cs_hold done");
 
+        // ---------------- T7: RGB565 grey pixels (ILI9341) ----------------
+        axi_write(A_PIXCNT, 0);
+        axi_write(A_CLKDIV, 1);                   // 25 MHz
+        half_min = 2;
+        axi_write(A_CTRL, 32'h27);                // enable, rst_n, backlight, rgb565
+        axi_read(A_CTRL, rd);    check("T7 CTRL read back", rd, 32'h27);
+        n = 40;
+        for (i = 0; i < n; i = i + 1) src_mem[i] = ($random & 8'hFF);
+        src_mem[0] = 8'h00; src_mem[1] = 8'hFF; src_mem[2] = 8'h80; src_mem[3] = 8'h7F;
+        src_n = n; src_idx = 0; src_gap = 40;
+        expect_byte(0, 8'h2A); expect_byte(1, 8'h00); expect_byte(1, 8'h00);
+        expect_byte(1, 8'h00); expect_byte(1, 8'hEF);
+        expect_byte(0, 8'h2B); expect_byte(1, 8'h00); expect_byte(1, 8'h00);
+        expect_byte(1, 8'h00); expect_byte(1, 8'hEF);
+        expect_byte(0, 8'h2C);
+        for (i = 0; i < n; i = i + 1) begin
+            expect_byte(1, {src_mem[i][7:3], src_mem[i][7:5]});
+            expect_byte(1, {src_mem[i][4:2], src_mem[i][7:3]});
+        end
+        axi_write(A_CMD,  8'h2A);
+        axi_write(A_DATA, 8'h00); axi_write(A_DATA, 8'h00);
+        axi_write(A_DATA, 8'h00); axi_write(A_DATA, 8'hEF);
+        axi_write(A_CMD,  8'h2B);
+        axi_write(A_DATA, 8'h00); axi_write(A_DATA, 8'h00);
+        axi_write(A_DATA, 8'h00); axi_write(A_DATA, 8'hEF);
+        axi_write(A_CMD,  8'h2C);
+        src_en = 1'b1;
+        while (src_idx < src_n || tvalid) @(posedge clk);
+        wait_idle;
+        src_en = 1'b0;
+        axi_read(A_PIXCNT, rd);  check("T7 PIXCNT", rd, n);
+        check("T7 bytes received", got_n, exp_n);
+        $display("T7 RGB565 grey stream done: %0d bytes total", got_n);
+
         // ---------------- summary ----------------
         $display("bytes checked: %0d of %0d expected", got_n, exp_n);
         if (errors == 0 && got_n == exp_n)
-            $display("TEST PASSED  [PASS] ili9488_spi_ctrl");
+            $display("TEST PASSED  [PASS] lcd_spi_ctrl");
         else
-            $display("TEST FAILED  [FAIL] ili9488_spi_ctrl: %0d errors", errors);
+            $display("TEST FAILED  [FAIL] lcd_spi_ctrl: %0d errors", errors);
         $finish;
     end
 

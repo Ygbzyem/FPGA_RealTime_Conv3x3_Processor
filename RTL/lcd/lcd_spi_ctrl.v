@@ -1,23 +1,27 @@
 // ============================================================================
-// ili9488_spi_ctrl.v
+// lcd_spi_ctrl.v
 // ----------------------------------------------------------------------------
-// SPI write-only controller for an ILI9488 480x320 TFT (4-wire SPI: SCK, MOSI,
-// DC, CS). It lets the ARM send commands through an AXI4-Lite register file,
-// and lets an AXI DMA (MM2S) stream image pixels to the panel with no CPU work.
+// SPI write-only controller for ILI9341 / ILI9488 class TFT panels (4-wire
+// SPI: SCK, MOSI, DC, CS). The EBAZ4205 design drives a 2.8" ILI9341 240x320.
+// It lets the ARM send commands through an AXI4-Lite register file, and lets
+// an AXI DMA (MM2S) stream image pixels to the panel with no CPU work.
 //
 //   ARM (AXI4-Lite)  --CMD/DATA writes-->  command FIFO --+
 //                                                         +--> byte shifter --> SCK/MOSI/DC/CS
-//   AXI DMA (AXIS 8-bit) --> pixel splitter (1 or 3 B) ---+
+//   AXI DMA (AXIS 8-bit) --> pixel splitter (1, 2 or 3 B) +
 //
-// ILI9488 over 4-wire SPI only supports 18-bit colour: 3 bytes per pixel
-// (R, G, B; the panel keeps the 6 upper bits of each byte). In GRAY mode one
-// 8-bit grey pixel p from the stream is sent as the 3 data bytes {p, p, p}.
-// In RAW mode every stream byte is sent once (software prepares R,G,B bytes,
-// e.g. for coloured buttons and text).
+// GRAY mode turns one 8-bit grey pixel p from the stream into panel colour:
+//   CTRL.rgb565 = 1 (ILI9341, COLMOD 0x55): 2 bytes, RGB565 with R = G = B,
+//       byte 1 = {p[7:3], p[7:5]}   (R5, G6 upper 3 bits)
+//       byte 2 = {p[4:2], p[7:3]}   (G6 lower 3 bits, B5)
+//   CTRL.rgb565 = 0 (RGB666, COLMOD 0x66, e.g. ILI9488): 3 bytes {p, p, p}
+//       (the panel keeps the 6 upper bits of each byte)
+// In RAW mode every stream byte is sent once (software prepares the colour
+// bytes, e.g. for coloured buttons and text).
 //
 // Ordering rule: the command FIFO has priority over starting a new pixel, so
 // the ARM can write CASET / PASET / RAMWR and then start the DMA right away;
-// a pixel that is half sent (1 or 2 of its 3 bytes) always finishes first.
+// a pixel that is half sent always finishes first.
 // Software must wait for STATUS.busy = 0 before it writes the next command
 // sequence after a stream.
 //
@@ -33,9 +37,10 @@
 //   0x00 CTRL    [0] enable     : 1 = accept pixels from the AXI4-Stream
 //                [1] lcd_rst_n  : drives the panel RESET pin (0 = held in reset)
 //                [2] backlight  : drives the LED pin (1 = on)
-//                [3] raw_mode   : 0 = GRAY (1 stream byte -> 3 SPI bytes)
+//                [3] raw_mode   : 0 = GRAY (1 stream byte -> 2 or 3 SPI bytes)
 //                                 1 = RAW  (1 stream byte -> 1 SPI byte)
 //                [4] cs_hold    : 1 = keep CS low even when idle
+//                [5] rgb565     : GRAY format, 1 = RGB565 (2 B), 0 = RGB666 (3 B)
 //                [31] soft_reset: write 1 -> flush FIFO, stop the shifter (self-clearing)
 //   0x04 STATUS  (RO) [0] busy (FIFO, pixel or shifter not empty)
 //                     [1] cmd FIFO full   [2] cmd FIFO empty
@@ -46,13 +51,14 @@
 //   0x0C CMD     (WO) [7:0] push one command byte (DC = 0)
 //   0x10 DATA    (WO) [7:0] push one parameter / data byte (DC = 1)
 //   0x14 PIXCNT  (RO) stream bytes accepted since the last clear; write = clear
-//   0x18 ID      (RO) 0x9488_0100 = "ILI9488 SPI controller", map v1.0
+//   0x18 ID      (RO) 0x1CD0_0200 = "LCD SPI controller", map v2.0
+//                (v1.0 = 0x9488_0100 had no rgb565 bit)
 // A write to CMD / DATA while the FIFO is full is held (no BVALID) until a slot
 // frees, so no byte is ever lost.
 //
 // Coding style: one clock (aclk), synchronous active-high reset inside.
 // ============================================================================
-module ili9488_spi_ctrl #(
+module lcd_spi_ctrl #(
     parameter C_S_AXI_ADDR_WIDTH = 6,
     parameter C_S_AXI_DATA_WIDTH = 32,
     parameter CMD_FIFO_AW        = 5          // command FIFO depth = 2**CMD_FIFO_AW
@@ -103,7 +109,7 @@ module ili9488_spi_ctrl #(
     input                                 i_touch_irq_n   // XPT2046 PENIRQ (low = touched)
 );
 
-    localparam [31:0] CORE_ID = 32'h9488_0100;
+    localparam [31:0] CORE_ID = 32'h1CD0_0200;
 
     localparam [3:0] REG_CTRL   = 4'h0,  // 0x00
                      REG_STATUS = 4'h1,  // 0x04
@@ -118,7 +124,7 @@ module ili9488_spi_ctrl #(
     // ------------------------------------------------------------------
     // Registers
     // ------------------------------------------------------------------
-    reg [4:0]  ctrl_r;          // {cs_hold, raw_mode, backlight, lcd_rst_n, enable}
+    reg [5:0]  ctrl_r;          // {rgb565, cs_hold, raw_mode, backlight, lcd_rst_n, enable}
     reg [7:0]  clkdiv_r;
     reg [31:0] pixcnt_r;
     reg        soft_rst_r;      // 1-cycle pulse from CTRL[31]
@@ -126,6 +132,7 @@ module ili9488_spi_ctrl #(
     wire ctrl_enable   = ctrl_r[0];
     wire ctrl_raw      = ctrl_r[3];
     wire ctrl_cs_hold  = ctrl_r[4];
+    wire ctrl_rgb565   = ctrl_r[5];
     assign o_lcd_rst_n = ctrl_r[1];
     assign o_lcd_bl    = ctrl_r[2];
 
@@ -208,12 +215,21 @@ module ili9488_spi_ctrl #(
 
     // ------------------------------------------------------------------
     // Pixel splitter: holds one stream byte and how many SPI bytes of it
-    // are still to send (3 in GRAY mode, 1 in RAW mode).
+    // are still to send (GRAY: 2 for RGB565, 3 for RGB666; RAW: 1).
+    // The format is latched with the pixel, so a CTRL write in the middle
+    // of a pixel cannot split it wrongly.
     // A new pixel is taken only when the previous one is fully handed to the
     // shifter and no command is waiting.
     // ------------------------------------------------------------------
     reg [7:0] pix_r;
     reg [1:0] pix_left;
+    reg       pix_565;          // this pixel is sent as RGB565
+
+    // RGB565 bytes of a grey pixel (R = G = B)
+    wire [7:0] g565_hi = {pix_r[7:3], pix_r[7:5]};
+    wire [7:0] g565_lo = {pix_r[4:2], pix_r[7:3]};
+    wire [7:0] pix_byte = !pix_565        ? pix_r   :
+                          (pix_left == 2'd2) ? g565_hi : g565_lo;
 
     assign s_axis_tready = ctrl_enable && !soft_rst_r && (pix_left == 2'd0) && fifo_empty;
     wire pix_take = s_axis_tvalid && s_axis_tready;
@@ -222,7 +238,7 @@ module ili9488_spi_ctrl #(
     wire       src_pix    = (pix_left != 2'd0);
     wire       src_cmd    = !src_pix && !fifo_empty;
     wire       byte_avail = src_pix || src_cmd;
-    wire [7:0] next_byte  = src_pix ? pix_r : fifo_dout[7:0];
+    wire [7:0] next_byte  = src_pix ? pix_byte : fifo_dout[7:0];
     wire       next_dc    = src_pix ? 1'b1  : fifo_dout[8];
 
     // ------------------------------------------------------------------
@@ -250,9 +266,12 @@ module ili9488_spi_ctrl #(
         if (dp_rst) begin
             pix_r    <= 8'd0;
             pix_left <= 2'd0;
+            pix_565  <= 1'b0;
         end else if (pix_take) begin
             pix_r    <= s_axis_tdata;
-            pix_left <= ctrl_raw ? 2'd1 : 2'd3;
+            pix_565  <= !ctrl_raw && ctrl_rgb565;
+            pix_left <= ctrl_raw    ? 2'd1 :
+                        ctrl_rgb565 ? 2'd2 : 2'd3;
         end else if (load && src_pix) begin
             pix_left <= pix_left - 2'd1;
         end
@@ -327,7 +346,7 @@ module ili9488_spi_ctrl #(
     // ------------------------------------------------------------------
     always @(posedge aclk) begin
         if (rst) begin
-            ctrl_r     <= 5'b00000;      // panel held in reset, backlight off
+            ctrl_r     <= 6'b000000;     // panel held in reset, backlight off
             clkdiv_r   <= 8'd2;          // 16.7 MHz at 100 MHz
             pixcnt_r   <= 32'd0;
             soft_rst_r <= 1'b0;
@@ -338,7 +357,7 @@ module ili9488_spi_ctrl #(
             if (do_write) begin
                 case (wr_idx)
                     REG_CTRL: begin
-                        if (wstrb_r[0]) ctrl_r <= wdata_r[4:0];
+                        if (wstrb_r[0]) ctrl_r <= wdata_r[5:0];
                         if (wstrb_r[3] && wdata_r[31]) soft_rst_r <= 1'b1;
                     end
                     REG_CLKDIV: if (wstrb_r[0]) clkdiv_r <= wdata_r[7:0];
@@ -359,7 +378,7 @@ module ili9488_spi_ctrl #(
 
     always @(*) begin
         case (rd_idx)
-            REG_CTRL:   rd_mux = {27'd0, ctrl_r};
+            REG_CTRL:   rd_mux = {26'd0, ctrl_r};
             REG_STATUS: rd_mux = {18'd0, fifo_count6, 3'd0,
                                   touch_pressed, src_pix, fifo_empty, fifo_full, busy};
             REG_CLKDIV: rd_mux = {24'd0, clkdiv_r};

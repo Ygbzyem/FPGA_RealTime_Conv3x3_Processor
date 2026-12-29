@@ -78,7 +78,7 @@ Hệ thống xử lý ảnh xám qua một pipeline dạng luồng (streaming) t
 
 **Bắt đầu nhanh:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) (clone, chạy toàn bộ mô phỏng, thử ảnh của bạn, synthesis, từng bước một).
 
-Đọc thêm: [docs/MODULES.md](docs/MODULES.md) (cách từng module hoạt động bên trong) và [docs/README_vi.md](docs/README_vi.md) (tóm tắt tiếng Việt cho người mới). Xuất ảnh ra LCD trên board: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md).
+Đọc thêm: [docs/MODULES.md](docs/MODULES.md) (cách từng module hoạt động bên trong) và [docs/README_vi.md](docs/README_vi.md) (tóm tắt tiếng Việt cho người mới). Xuất ảnh ra LCD trên board: [docs/LCD_ILI9341.md](docs/LCD_ILI9341.md).
 
 ---
 
@@ -104,8 +104,8 @@ FPGA_RealTime_Conv3x3_Processor/
 │   │   ├── conv3x3_axis_top.v                  # Top của IP đặt trong block design Zynq
 │   │   ├── conv3x3_axi_lite_regs.v             # Tệp thanh ghi AXI4-Lite (kernel, kích thước, điều khiển, trạng thái)
 │   │   └── sync_fifo.v                         # FIFO ngõ ra (4096 x 8, BRAM) chịu backpressure
-│   └── lcd/                          # Xuất ảnh ra LCD SPI ILI9488 3.5" (EBAZ4205)
-│       └── ili9488_spi_ctrl.v                  # Bộ điều khiển ghi SPI: lệnh qua AXI4-Lite + điểm ảnh qua AXI4-Stream
+│   └── lcd/                          # Xuất ảnh ra LCD SPI ILI9341 2.8" (EBAZ4205)
+│       └── lcd_spi_ctrl.v                      # Bộ điều khiển ghi SPI: lệnh qua AXI4-Lite + điểm ảnh qua AXI4-Stream
 ├── constraint/
 │   ├── constraints.xdc                   # ràng buộc clock cho các lõi chạy riêng
 │   └── ebaz4205.xdc                      # chân EBAZ4205 (PHY Ethernet qua EMIO, LED)
@@ -134,7 +134,7 @@ FPGA_RealTime_Conv3x3_Processor/
 ├── docs/
 │   ├── GETTING_STARTED.md                    # từng bước: clone, mô phỏng, ảnh riêng, synthesis
 │   ├── MODULES.md                            # hướng dẫn từng module
-│   ├── LCD_ILI9488.md                        # LCD ILI9488 3.5" + cảm ứng trên EBAZ4205
+│   ├── LCD_ILI9341.md                        # LCD ILI9341 2.8" + cảm ứng trên EBAZ4205
 │   ├── README_vi.md                          # tóm tắt tiếng Việt cho người mới
 │   └── diagrams/                             # file nguồn draw.io của mọi sơ đồ khối
 ├── image/                                  # sơ đồ khối (png/svg) + hình minh hoạ
@@ -163,7 +163,7 @@ FPGA_RealTime_Conv3x3_Processor/
 | 13 | `tb_top_module` | `tb/testbench_top.v` | Testbench top-level tự kiểm tra: đưa vào các khung có chu kỳ rảnh ngẫu nhiên, so từng điểm ảnh với golden model. |
 | 14 | `tb_conv_core` | `tb/tb_conv_core.v` | Testbench lõi tự kiểm tra: hai lõi so với mô hình tham chiếu, 46.099 cửa sổ, 36 kernel, có kiểm tra độ trễ. |
 | 15 | `tb_conv3x3_axis_top` | `tb/axi_wrapper/tb_conv3x3_axis_top.v` | Testbench wrapper tự kiểm tra: cấu hình qua AXI-Lite, các khung AXI-Stream có dừng (stall) ngẫu nhiên. |
-| 16 | `ili9488_spi_ctrl` | `RTL/lcd/ili9488_spi_ctrl.v` | Bộ điều khiển SPI 4 dây cho LCD ILI9488 3.5" trên EBAZ4205: FIFO lệnh qua AXI4-Lite + điểm ảnh AXI4-Stream từ một AXI DMA thứ hai (điểm ảnh xám 8 bit gửi thành 3 byte). Xem [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md). |
+| 16 | `lcd_spi_ctrl` | `RTL/lcd/lcd_spi_ctrl.v` | Bộ điều khiển SPI 4 dây cho LCD ILI9341 2.8" trên EBAZ4205: FIFO lệnh qua AXI4-Lite + điểm ảnh AXI4-Stream từ một AXI DMA thứ hai (điểm ảnh xám 8 bit gửi thành 2 byte RGB565, hoặc 3 byte RGB666). Xem [docs/LCD_ILI9341.md](docs/LCD_ILI9341.md). |
 
 ---
 
@@ -626,6 +626,6 @@ python sw/host/conv_client.py --list-kernels
 
 Không có board thì chạy `python sw/host/board_emulator.py` và dùng `--ip 127.0.0.1` để thử công cụ phía PC với cùng giao thức.
 
-**Xuất ra LCD (tuỳ chọn):** một LCD SPI ILI9488 3.5" có cảm ứng cắm vào header DATA1 hiển thị từng khung và kết quả; các nút cảm ứng đổi kernel ngay trên board. Sơ đồ nối dây, bản đồ thanh ghi và các bước build: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md).
+**Xuất ra LCD (tuỳ chọn):** một LCD SPI ILI9341 2.8" có cảm ứng cắm vào header DATA1 hiển thị từng khung và kết quả; các nút cảm ứng đổi kernel ngay trên board. Sơ đồ nối dây, bản đồ thanh ghi và các bước build: [docs/LCD_ILI9341.md](docs/LCD_ILI9341.md).
 
 **Kết quả trên EBAZ4205** (sẽ điền sau lần chạy board đầu tiên): LUT / FF / DSP / BRAM, WNS ở 100 MHz, số điểm ảnh/clk đo từ thanh ghi CYCLES.
