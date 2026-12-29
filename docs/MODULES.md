@@ -274,15 +274,17 @@ drives `m_axis_tdata` directly.
 
 ---
 
-## 14. `ili9488_spi_ctrl` (`RTL/lcd/ili9488_spi_ctrl.v`)
+## 14. `lcd_spi_ctrl` (`RTL/lcd/lcd_spi_ctrl.v`)
 
-Write-only 4-wire SPI controller (SCK, MOSI, DC, CS) for the 3.5" ILI9488 LCD.
-The ARM writes commands through an AXI4-Lite register file into a command FIFO;
-a second AXI DMA (MM2S) streams pixels on an 8-bit AXI4-Stream. In GRAY mode
-one grey byte is sent as the three bytes {p, p, p} (ILI9488 SPI is 18-bit
-colour only); in RAW mode every byte is sent once. Commands have priority over
-starting a new pixel. SPI mode 0, f_SCK = f_aclk / (2 * (CLKDIV + 1)).
-Full description, wiring and register map: [LCD_ILI9488.md](LCD_ILI9488.md).
+Write-only 4-wire SPI controller (SCK, MOSI, DC, CS) for the 2.8" ILI9341 LCD
+(also works with RGB666 panels such as the ILI9488). The ARM writes commands
+through an AXI4-Lite register file into a command FIFO; a second AXI DMA
+(MM2S) streams pixels on an 8-bit AXI4-Stream. In GRAY mode one grey byte p
+is sent as two RGB565 bytes {p[7:3], p[7:5]}, {p[4:2], p[7:3]} (CTRL.rgb565 = 1)
+or as three RGB666 bytes {p, p, p} (CTRL.rgb565 = 0); in RAW mode every byte
+is sent once. Commands have priority over starting a new pixel. SPI mode 0,
+f_SCK = f_aclk / (2 * (CLKDIV + 1)).
+Full description, wiring and register map: [LCD_ILI9341.md](LCD_ILI9341.md).
 
 ---
 

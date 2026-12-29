@@ -77,7 +77,7 @@ The system processes a grayscale image through a real-time streaming pipeline:
 
 **Quick start:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) (clone, run every simulation, your own image, synthesis, step by step).
 
-More reading: [docs/MODULES.md](docs/MODULES.md) (how each module works inside) and [docs/README_vi.md](docs/README_vi.md) (short Vietnamese overview). LCD output on the board: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md). Full Vietnamese README: [README.vi.md](README.vi.md).
+More reading: [docs/MODULES.md](docs/MODULES.md) (how each module works inside) and [docs/README_vi.md](docs/README_vi.md) (short Vietnamese overview). LCD output on the board: [docs/LCD_ILI9341.md](docs/LCD_ILI9341.md). Full Vietnamese README: [README.vi.md](README.vi.md).
 
 ---
 
@@ -103,8 +103,8 @@ FPGA_RealTime_Conv3x3_Processor/
 │   │   ├── conv3x3_axis_top.v                  # Top of the IP used in the Zynq block design
 │   │   ├── conv3x3_axi_lite_regs.v             # AXI4-Lite register file (kernel, size, control, status)
 │   │   └── sync_fifo.v                         # Output FIFO (4096 x 8, BRAM) for stream backpressure
-│   └── lcd/                          # 3.5" ILI9488 SPI LCD output (EBAZ4205)
-│       └── ili9488_spi_ctrl.v                  # SPI write controller: AXI4-Lite commands + AXI4-Stream pixels
+│   └── lcd/                          # 2.8" ILI9341 SPI LCD output (EBAZ4205)
+│       └── lcd_spi_ctrl.v                      # SPI write controller: AXI4-Lite commands + AXI4-Stream pixels
 ├── constraint/
 │   ├── constraints.xdc                   # clock constraint for the stand-alone cores
 │   └── ebaz4205.xdc                      # EBAZ4205 pins (Ethernet PHY over EMIO, LEDs)
@@ -133,7 +133,7 @@ FPGA_RealTime_Conv3x3_Processor/
 ├── docs/
 │   ├── GETTING_STARTED.md                    # step-by-step: clone, simulate, own image, synthesize
 │   ├── MODULES.md                            # module-by-module guide
-│   ├── LCD_ILI9488.md                        # 3.5" ILI9488 LCD + touch on EBAZ4205
+│   ├── LCD_ILI9341.md                        # 2.8" ILI9341 LCD + touch on EBAZ4205
 │   ├── README_vi.md                          # Vietnamese overview
 │   └── diagrams/                             # draw.io sources of every block diagram
 ├── image/                                  # block diagrams (png/svg) + figures
@@ -162,7 +162,7 @@ FPGA_RealTime_Conv3x3_Processor/
 | 13 | `tb_top_module` | `tb/testbench_top.v` | Self-checking top-level testbench: drives frames with random idle cycles, checks every pixel against the golden model. |
 | 14 | `tb_conv_core` | `tb/tb_conv_core.v` | Self-checking core testbench: both cores vs. a reference model, 46,099 windows, 36 kernels, latency checked. |
 | 15 | `tb_conv3x3_axis_top` | `tb/axi_wrapper/tb_conv3x3_axis_top.v` | Self-checking wrapper testbench: AXI-Lite configuration, AXI-Stream frames with random stalls. |
-| 16 | `ili9488_spi_ctrl` | `RTL/lcd/ili9488_spi_ctrl.v` | 4-wire SPI controller for the 3.5" ILI9488 LCD on EBAZ4205: AXI4-Lite command FIFO + AXI4-Stream pixels from a second AXI DMA (gray 8-bit pixel sent as 3 bytes). See [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md). |
+| 16 | `lcd_spi_ctrl` | `RTL/lcd/lcd_spi_ctrl.v` | 4-wire SPI controller for the 2.8" ILI9341 LCD on EBAZ4205: AXI4-Lite command FIFO + AXI4-Stream pixels from a second AXI DMA (gray 8-bit pixel sent as 2 RGB565 bytes, or 3 RGB666 bytes). See [docs/LCD_ILI9341.md](docs/LCD_ILI9341.md). |
 
 ---
 
@@ -628,6 +628,6 @@ python sw/host/conv_client.py --list-kernels
 
 Without a board, `python sw/host/board_emulator.py` plus `--ip 127.0.0.1` tests the PC tool with the same protocol.
 
-**LCD output (optional):** a 3.5" ILI9488 SPI LCD with touch on header DATA1 shows each frame and its result; touch buttons change the kernel on the board. Wiring, register map and build steps: [docs/LCD_ILI9488.md](docs/LCD_ILI9488.md).
+**LCD output (optional):** a 2.8" ILI9341 SPI LCD with touch on header DATA1 shows each frame and its result; touch buttons change the kernel on the board. Wiring, register map and build steps: [docs/LCD_ILI9341.md](docs/LCD_ILI9341.md).
 
 **Results on EBAZ4205** (to be filled after the first board run): LUT / FF / DSP / BRAM, WNS at 100 MHz, measured pixel/clk from the CYCLES register.
