@@ -1,9 +1,9 @@
-"""Run tb_ili9488_spi_ctrl.v with Vivado xsim (default) and report PASS/FAIL.
+"""Run tb_lcd_spi_ctrl.v with Vivado xsim (default) and report PASS/FAIL.
 
 Usage (from any folder):
     python tb/lcd/run_lcd_tb.py
     python tb/lcd/run_lcd_tb.py --vivado-bin "C:/Xilinx/Vivado/2020.2/bin"
-The simulator runs in build/sim/lcd_ili9488/ (xsim.dir and logs stay there).
+The simulator runs in build/sim/lcd_spi_ctrl/ (xsim.dir and logs stay there).
 """
 import argparse
 import sys
@@ -15,8 +15,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from sim_tools import BUILD, add_sim_args, check_simulator, simulate  # noqa: E402
 
 SOURCES = [
-    ROOT / "tb" / "lcd" / "tb_ili9488_spi_ctrl.v",
-    ROOT / "RTL" / "lcd" / "ili9488_spi_ctrl.v",
+    ROOT / "tb" / "lcd" / "tb_lcd_spi_ctrl.v",
+    ROOT / "RTL" / "lcd" / "lcd_spi_ctrl.v",
     ROOT / "RTL" / "axi_wrapper" / "sync_fifo.v",
 ]
 
@@ -27,9 +27,9 @@ def main():
     args = ap.parse_args()
     tools = check_simulator(args.sim, args.vivado_bin)
 
-    ok, out = simulate(tools, SOURCES, "tb_ili9488_spi_ctrl", BUILD / "lcd_ili9488")
+    ok, out = simulate(tools, SOURCES, "tb_lcd_spi_ctrl", BUILD / "lcd_spi_ctrl")
     lines = [l.strip() for l in out.splitlines()
-             if l.strip().startswith(("T1", "T2", "T3", "T4", "T5", "T6",
+             if l.strip().startswith(("T1", "T2", "T3", "T4", "T5", "T6", "T7",
                                       "bytes", "TEST", "ERROR"))]
     print("\n".join("    " + l for l in lines) if lines else out)
     passed = ok and "TEST PASSED" in out
